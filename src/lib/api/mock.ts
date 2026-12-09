@@ -66,7 +66,7 @@ export const packs: Pack[] = [
 export const sites: Site[] = [
   {
     id: "uttara-home", name: "Rahim's House, Uttara", kind: "home", address: "House 12, Road 7, Sector 4, Uttara, Dhaka",
-    timezone: "Asia/Dhaka", mode: "armed", status: "active", sensitivity: 3, myRole: "owner", createdAt: "2026-09-02T04:20:00.000Z",
+    timezone: "Asia/Dhaka", mode: "armed", status: "active", sensitivity: 2, myRole: "owner", createdAt: "2026-09-02T04:20:00.000Z",
   },
   {
     id: "gazipur-farm", name: "Green Valley Farm, Gazipur", kind: "farm", address: "Bhawal Road, Gazipur",

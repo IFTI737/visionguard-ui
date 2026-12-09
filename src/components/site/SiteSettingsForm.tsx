@@ -21,7 +21,7 @@ export function SiteSettingsForm({ site, managers }: { site: { name: string; add
             </Select></Field>
             <Field label="Sensitivity" htmlFor="ss" hint="Higher means more alerts and more false alarms.">
               <Select id="ss" defaultValue={String(site.sensitivity)}>
-                <option value="1">1 · Fewest alerts</option><option value="2">2</option><option value="3">3 · Balanced</option><option value="4">4</option><option value="5">5 · Most alerts</option>
+                <option value="1">1 · Fewest alerts</option><option value="2">2 · Balanced</option><option value="3">3 · Most alerts</option>
               </Select>
             </Field>
           </div>
