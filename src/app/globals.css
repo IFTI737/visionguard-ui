@@ -1,37 +1,102 @@
 @import "tailwindcss";
 
-/* VisionGuard palette (matches the pitch deck: white, blue, dark navy). */
+/*
+  VisionGuard v2 design tokens.
+  Cool pale ground, navy ink, one working blue for actions.
+  Signal lime is reserved for machine vision: detection boxes, zone outlines, the 3D scene.
+  Severity colours (danger, warn, success) only ever mean a state, never decoration.
+  The v1 token names (brand, ink, muted, line, pale, danger, success) are kept so v1 screens still render.
+*/
 @theme {
-  --color-brand: #1a56db;
-  --color-brand-dark: #1446b5;
-  --color-brand-tint: #eaf1fe;
-  --color-ink: #0b1b33;
-  --color-muted: #5b6b82;
-  --color-line: #d5deec;
-  --color-pale: #f5f8fd;
-  --color-danger: #e5484d;
-  --color-danger-tint: #fdecec;
-  --color-success: #12a150;
+  --color-ink: #0e1a2b;
+  --color-ink-2: #33445c;
+  --color-muted: #5a6b82;
+  --color-line: #d6dfea;
+  --color-line-strong: #b9c7d8;
+  --color-pale: #eef3f8;
+  --color-paper: #ffffff;
+  --color-night: #0b1422;
+  --color-night-2: #14213a;
+
+  --color-brand: #1f6fb2;
+  --color-brand-dark: #185a91;
+  --color-brand-tint: #e6f0f9;
+
+  --color-signal: #c8f03c;
+  --color-signal-ink: #1d2a05;
+
+  --color-danger: #d23a32;
+  --color-danger-tint: #fcebea;
+  --color-warn: #9a6700;
+  --color-warn-fill: #f2b300;
+  --color-warn-tint: #fff4d6;
+  --color-success: #15834a;
+  --color-success-tint: #e5f4ec;
+
+  /* Radius follows hierarchy: controls are tight, panels softer, video wells square. */
+  --radius-ctl: 6px;
+  --radius-panel: 10px;
+  --radius-sheet: 16px;
+
+  /* Type scale on a 16px base, ratio about 1.25. */
+  --text-2xs: 0.75rem;
+  --text-2xs--line-height: 1rem;
+  --text-display-s: 2.5rem;
+  --text-display-s--line-height: 1.05;
+  --text-display-m: 3.5rem;
+  --text-display-m--line-height: 1.02;
+  --text-display-l: 4.5rem;
+  --text-display-l--line-height: 0.98;
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html,
 body {
-  background: #ffffff;
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 
 body {
   font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Archivo's width axis is the brand voice: wide for headlines, normal for reading. */
+@utility font-wide {
+  font-stretch: 116%;
+}
+@utility font-narrow {
+  font-stretch: 88%;
+}
+@utility type-display {
+  font-stretch: 116%;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+@utility type-heading {
+  font-stretch: 108%;
+  font-weight: 640;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+@utility measure {
+  max-width: 68ch;
 }
 
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-signal-ink);
 }
 
 @keyframes toast-in {
@@ -42,5 +107,16 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
