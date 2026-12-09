@@ -50,7 +50,7 @@ export default async function CameraPage({ params }: PageProps<"/sites/[siteId]/
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-6">
           <VideoWell src={cam.image} alt={`Live view of ${cam.name}`} name={cam.name} sourceRef={cam.sourceRef} time="14:00:12"
-            live={cam.status === "online"} boxes={cam.image.includes("person") ? WALKWAY_BOXES : []} zone={zones[0]?.polygon} priority />
+            live={cam.status === "online"} label={cam.status === "tampered" ? "BLOCKED" : undefined} boxes={cam.image.includes("person") ? WALKWAY_BOXES : []} zone={zones[0]?.polygon} priority />
           <Panel title="Zones" description="Parts of the picture that rules watch." actions={
             <Link href={`${base}/cameras/${cam.id}/zones`} className="text-sm font-medium text-brand hover:underline">Edit zones</Link>
           } flush>

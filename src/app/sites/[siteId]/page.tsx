@@ -99,7 +99,7 @@ export default async function OverviewPage({ params }: PageProps<"/sites/[siteId
               {cams.map((c) => (
                 <li key={c.id} className="bg-paper">
                   <Link href={`${base}/cameras/${c.id}`} className="block p-2 hover:bg-pale/60">
-                    <VideoWell compact src={c.image} alt="" name={c.name} live={c.status === "online"} sizes="200px" />
+                    <VideoWell compact src={c.image} alt="" name={c.name} live={c.status === "online"} label={c.status === "tampered" ? "BLOCKED" : undefined} sizes="200px" />
                   </Link>
                 </li>
               ))}

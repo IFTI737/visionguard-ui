@@ -56,7 +56,7 @@ export default async function IncidentPage({ params }: PageProps<"/sites/[siteId
         <div className="flex flex-col gap-6">
           <figure>
             <VideoWell src={inc.snapshot} alt={`Snapshot of ${inc.title}`} name={cam?.name ?? "Camera"} sourceRef={cam?.sourceRef}
-              time={clock(inc.startedAt)} live={false} boxes={inc.snapshot.includes("person") ? WALKWAY_BOXES : []}
+              time={clock(inc.startedAt)} live={false} label="SNAPSHOT" boxes={inc.snapshot.includes("person") ? WALKWAY_BOXES : []}
               zone={zone?.polygon} zoneAlert priority />
             <figcaption className="flex items-center justify-between border-x border-b border-line bg-paper px-4 py-2.5 text-sm">
               <span className="text-muted">Snapshot at {dateTime(inc.startedAt)}</span>

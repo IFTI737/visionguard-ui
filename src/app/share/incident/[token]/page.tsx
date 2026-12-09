@@ -30,7 +30,7 @@ export default async function SharedIncidentPage({ params }: PageProps<"/share/i
             <h1 className="type-heading mt-1 text-2xl text-ink">{inc.title}</h1>
             <div className="mt-3 flex gap-2"><StatusBadge status={inc.status} /><SeverityBadge severity={inc.severity} /></div>
             <div className="mt-6">
-              <VideoWell src={inc.snapshot} alt={`Snapshot of ${inc.title}`} name="Snapshot" time={clock(inc.startedAt)} live={false}
+              <VideoWell src={inc.snapshot} alt={`Snapshot of ${inc.title}`} name="Snapshot" time={clock(inc.startedAt)} live={false} label="SNAPSHOT"
                 boxes={inc.snapshot.includes("person") ? WALKWAY_BOXES : []} priority />
             </div>
             <div className="mt-6 rounded-panel border border-line bg-paper p-5">

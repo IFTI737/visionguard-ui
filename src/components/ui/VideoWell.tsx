@@ -9,7 +9,7 @@ export interface Box {
  * Points and boxes are fractions of the frame (0 to 1), as the backend stores them.
  */
 export function VideoWell({
-  src, alt, name, sourceRef, time, live = true, boxes = [], zone, zoneAlert = false, priority = false, sizes = "(min-width: 1024px) 50vw, 100vw", compact = false,
+  src, alt, name, sourceRef, time, live = true, label, boxes = [], zone, zoneAlert = false, priority = false, sizes = "(min-width: 1024px) 50vw, 100vw", compact = false,
 }: {
   src: string;
   alt: string;
@@ -17,6 +17,8 @@ export function VideoWell({
   sourceRef?: string;
   time?: string;
   live?: boolean;
+  /** Replaces the LIVE / OFFLINE tag, e.g. "SNAPSHOT" or "BLOCKED". */
+  label?: string;
   boxes?: Box[];
   zone?: [number, number][];
   zoneAlert?: boolean;
@@ -50,7 +52,9 @@ export function VideoWell({
       ))}
       <figcaption className={`absolute inset-x-0 top-0 flex items-start justify-between bg-linear-to-b from-night/70 to-transparent ${compact ? "p-2" : "p-3"}`}>
         <span className="flex items-center gap-2 text-sm font-medium">
-          {live ? (
+          {label ? (
+            <span className="bg-white/20 px-1.5 font-mono text-[10px] leading-4">{label}</span>
+          ) : live ? (
             <span className="inline-flex items-center gap-1 bg-danger px-1.5 font-mono text-[10px] leading-4 tracking-wide">
               <span className="size-1.5 rounded-full bg-white" aria-hidden /> LIVE
             </span>

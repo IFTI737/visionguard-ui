@@ -21,12 +21,12 @@ export default async function LivePage({ params }: PageProps<"/sites/[siteId]/li
           return (
             <li key={c.id} className="overflow-hidden rounded-panel border border-line bg-paper">
               <VideoWell src={c.image} alt={`Live view of ${c.name}`} name={c.name} sourceRef={c.sourceRef}
-                time={c.status === "online" ? "14:00:12" : undefined} live={c.status === "online"}
+                time={c.status === "online" ? "14:00:12" : undefined} live={c.status === "online"} label={c.status === "tampered" ? "BLOCKED" : undefined}
                 boxes={person ? WALKWAY_BOXES : []} zone={zone?.polygon} zoneAlert={person} priority={i < 2}
                 sizes="(min-width: 1536px) 33vw, (min-width: 768px) 50vw, 100vw" />
               <div className="flex items-center justify-between gap-2 px-4 py-2.5">
                 <span className="text-sm text-muted">
-                  {c.status === "online" ? (zone ? `Zone: ${zone.name}` : "No zone") : `Offline since ${ago(c.lastSeenAt)}`}
+                  {c.status === "online" ? (zone ? `Zone: ${zone.name}` : "No zone") : c.status === "tampered" ? "Picture is dark. The lens may be covered." : `Offline since ${ago(c.lastSeenAt)}`}
                 </span>
                 <DemoAction size="sm" variant="ghost" label="Take snapshot" done={`Snapshot saved from ${c.name}.`} />
               </div>

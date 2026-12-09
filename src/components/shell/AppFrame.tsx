@@ -149,7 +149,7 @@ function SideNav({ groups, current, compact }: { groups: NavGroup[]; current: st
     <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
       {groups.map((g) => (
         <div key={g.label} className="mb-4">
-          <p className={`mb-1 px-3 text-2xs font-medium text-muted ${compact ? "sr-only" : "md:sr-only lg:not-sr-only"}`}>{g.label}</p>
+          <p className={`mb-1 px-3 text-2xs font-medium text-muted ${compact ? "hidden" : "md:hidden lg:block"}`}>{g.label}</p>
           <ul className="flex flex-col gap-0.5">
             {g.items.map((item) => {
               const active = item.href === current;
