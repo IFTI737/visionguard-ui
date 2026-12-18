@@ -22,6 +22,7 @@ export default async function PricingPage() {
       <h1 className="type-display max-w-2xl text-4xl text-ink sm:text-display-m">Pricing</h1>
       <p className="measure mt-4 text-lg text-ink-2">One price per site. Every plan is free for 14 days, and you can change or cancel any month.</p>
 
+      <h2 className="sr-only">Plans</h2>
       <div className="mt-12"><PlanTable plans={plans} /></div>
 
       <h2 className="type-heading mt-16 text-2xl text-ink">Compare plans</h2>

@@ -124,7 +124,7 @@ export function AppFrame({
               <Link href={`/sites/${siteId}/alerts`} aria-label="Alerts, 2 active"
                 className="relative grid size-10 place-items-center rounded-ctl text-ink-2 hover:bg-pale">
                 <Bell className="size-5" />
-                <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-4 text-white">2</span>
+                <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-4 text-white">2</span>
               </Link>
             )}
             <UserMenu />

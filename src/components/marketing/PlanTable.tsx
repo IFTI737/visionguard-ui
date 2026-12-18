@@ -10,7 +10,7 @@ export function PlanTable({ plans }: { plans: Plan[] }) {
       {plans.map((p) => {
         const featured = p.code === "standard";
         return (
-          <div key={p.code} className={`flex flex-col p-6 sm:p-7 bg-paper ${featured ? "relative z-10 ring-2 ring-brand md:-my-px" : ""}`}>
+          <div key={p.code} className={`flex flex-col p-6 sm:p-7 bg-paper ${featured ? "border-t-4 border-brand bg-brand-tint/40" : ""}`}>
             <div className="flex items-baseline justify-between">
               <h3 className="font-wide text-xl font-semibold text-ink">{p.name}</h3>
               {featured && <span className="text-2xs font-medium text-brand">Most homes pick this</span>}

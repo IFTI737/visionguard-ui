@@ -42,7 +42,7 @@ export function ZoneOverlay({ zones, now }: { zones: Zone[]; now: Date }) {
               }`}
             >
               {z.name}
-              <span className={`text-[10px] font-medium ${active ? "text-white/85" : "text-muted"}`}>
+              <span className={`text-[11px] font-medium ${active ? "text-white/85" : "text-muted"}`}>
                 {active ? "Restricted now" : `Not active · ${describeSchedule(z)}`}
               </span>
             </span>

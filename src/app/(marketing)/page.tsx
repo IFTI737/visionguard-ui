@@ -71,7 +71,7 @@ export default async function HomePage() {
           <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
             {STEPS.map((s, i) => (
               <li key={s.title} className="border-t-2 border-ink pt-5">
-                <span className="font-wide text-5xl font-semibold text-line-strong" aria-hidden>{i + 1}</span>
+                <span className="font-wide text-5xl font-semibold text-brand" aria-hidden>{i + 1}</span>
                 <h3 className="mt-3 text-xl font-semibold text-ink">{s.title}</h3>
                 <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-2">{s.body}</p>
               </li>

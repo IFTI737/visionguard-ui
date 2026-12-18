@@ -32,7 +32,7 @@ export function DetectionOverlay({ checks }: { checks: PersonCheck[] }) {
               }}
             >
               <span
-                className={`absolute -top-0.5 left-0 -translate-y-full whitespace-nowrap rounded-t-sm px-1.5 py-0.5 text-[10px] font-bold leading-none ${chip}`}
+                className={`absolute -top-0.5 left-0 -translate-y-full whitespace-nowrap rounded-t-sm px-1.5 py-0.5 text-[11px] font-bold leading-none ${chip}`}
               >
                 person {Math.round(box.score * 100)}%{c.zone ? ` · ${c.zone.name}` : ""}
               </span>

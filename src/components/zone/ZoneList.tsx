@@ -42,7 +42,7 @@ export function ZoneList({ zones, now, onSelect }: ZoneListProps) {
                   <span className="block text-xs text-muted">{describeSchedule(z)}</span>
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
                     active ? "bg-danger text-white" : "bg-pale text-muted"
                   }`}
                 >

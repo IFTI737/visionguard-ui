@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 const control =
-  "w-full rounded-ctl border border-line-strong bg-paper px-3 text-[0.9375rem] text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-pale";
+  "w-full rounded-ctl border border-line-strong bg-paper px-3 text-[0.9375rem] text-ink placeholder:text-muted focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-pale";
 
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: string; children: React.ReactNode; htmlFor?: string }) {
   return (

@@ -44,7 +44,7 @@ export function ChatRoom({ title, initial }: { title: string; initial: M[] }) {
         <div className="mx-auto flex max-w-3xl gap-2">
           <label htmlFor="msg" className="sr-only">Message</label>
           <input id="msg" value={text} onChange={(e) => setText(e.target.value)} placeholder="Write to the team"
-            className="h-11 flex-1 rounded-ctl border border-line-strong px-3 text-[0.9375rem] focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none" />
+            className="h-11 flex-1 rounded-ctl border border-line-strong px-3 text-[0.9375rem] placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none" />
           <button type="submit" aria-label="Send" className="grid size-11 place-items-center rounded-ctl bg-brand text-white hover:bg-brand-dark">
             <SendHorizonal className="size-5" />
           </button>

@@ -45,7 +45,7 @@ export function VideoWell({
         ))}
       </svg>
       {boxes.map((b, i) => (
-        <span key={i} className="absolute -translate-y-full bg-signal px-1 font-mono text-[10px] leading-4 text-signal-ink"
+        <span key={i} className="absolute -translate-y-full bg-signal px-1 font-mono text-[11px] leading-4 text-signal-ink"
           style={{ left: `${b.x * 100}%`, top: `${b.y * 100}%` }}>
           {b.label}
         </span>
@@ -53,20 +53,20 @@ export function VideoWell({
       <figcaption className={`absolute inset-x-0 top-0 flex items-start justify-between bg-linear-to-b from-night/70 to-transparent ${compact ? "p-2" : "p-3"}`}>
         <span className="flex items-center gap-2 text-sm font-medium">
           {label ? (
-            <span className="bg-white/20 px-1.5 font-mono text-[10px] leading-4">{label}</span>
+            <span className="bg-white/20 px-1.5 font-mono text-[11px] leading-4">{label}</span>
           ) : live ? (
-            <span className="inline-flex items-center gap-1 bg-danger px-1.5 font-mono text-[10px] leading-4 tracking-wide">
+            <span className="inline-flex items-center gap-1 bg-danger px-1.5 font-mono text-[11px] leading-4 tracking-wide">
               <span className="size-1.5 rounded-full bg-white" aria-hidden /> LIVE
             </span>
           ) : (
-            <span className="bg-white/20 px-1.5 font-mono text-[10px] leading-4">OFFLINE</span>
+            <span className="bg-white/20 px-1.5 font-mono text-[11px] leading-4">OFFLINE</span>
           )}
           {name}
         </span>
         {time && <span className="font-mono text-xs text-white/85">{time}</span>}
       </figcaption>
       {sourceRef && !compact && (
-        <span className="absolute right-3 bottom-2 font-mono text-[11px] text-white/75">{sourceRef}</span>
+        <span className="absolute right-3 bottom-2 font-mono text-[11px] text-white/90">{sourceRef}</span>
       )}
     </figure>
   );
