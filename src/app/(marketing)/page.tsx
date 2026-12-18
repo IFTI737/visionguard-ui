@@ -145,14 +145,14 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:py-32">
           <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <h2 className="type-display text-[clamp(2.25rem,4.4vw,3.6rem)] leading-[1.02] text-ink">Priced per site, in taka</h2>
-            <Link href="/pricing" className="text-[0.9375rem] font-medium text-brand underline-offset-4 hover:underline">Compare plans in detail</Link>
+            <Link href="/pricing" className="text-[0.9375rem] font-medium text-brand-dark underline-offset-4 hover:underline">Compare plans in detail</Link>
           </div>
           <PlanTable plans={plans} />
         </div>
       </section>
 
       {/* Closing */}
-      <section className="vg-night border-t border-line bg-paper text-ink">
+      <section className="border-t border-line bg-paper text-ink">
         <div className="mx-auto max-w-7xl px-5 py-28 sm:px-8 lg:py-40">
           <h2 className="type-display max-w-[16ch] text-[clamp(2.75rem,7vw,6rem)] leading-[0.94] text-ink">
             Try it tonight on a camera you already have.

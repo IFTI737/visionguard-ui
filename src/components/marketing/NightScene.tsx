@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * The landing hero: a walled house in Dhaka at night.
+ * The landing hero: a walled house in Dhaka, at night on the dark theme and by day on the light one.
  * A street lamp lights the gate, three cameras sweep their view cones, and a visitor walks in.
  * When the visitor steps onto the side walkway the zone turns red.
  *
@@ -11,29 +11,33 @@
  * Kept cheap: about 60 meshes, Lambert materials, no shadows, no post-processing, dpr capped,
  * and the render loop stops when the hero is off-screen or the tab is hidden.
  */
-import { useEffect, useMemo, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const C = {
-  sky: "#080c12",
-  ground: "#1a2431",
-  lawn: "#1c3125",
-  path: "#2b3747",
-  wall: "#46566b",
-  wallTop: "#5b6d84",
-  house: "#5a6b82",
-  roof: "#28323f",
-  window: "#ffb24a",
-  tree: "#24412f",
-  trunk: "#3a3026",
-  person: "#05080c",
-  pole: "#5b6878",
-  lamp: "#ffb24a",
-  cone: "#c8f03c",
-  zone: "#c8f03c",
-  alert: "#f0625a",
+type Palette = {
+  sky: string; ground: string; lawn: string; path: string; road: string; wall: string; wallTop: string; house: string; roof: string;
+  window: string; tree: string; trunk: string; person: string; pole: string; lamp: string; lampOn: boolean; cone: string;
+  coneAdd: boolean; coneOpacity: number; zone: string; zoneEdge: string; zoneOpacity: number; alert: string; box: string;
 };
+
+/** Night: dark ground, lit windows, a street lamp, additive light cones. */
+const NIGHT: Palette = {
+  sky: "#080c12", ground: "#1a2431", lawn: "#1c3125", path: "#2b3747", road: "#0c1219", wall: "#46566b", wallTop: "#5b6d84",
+  house: "#5a6b82", roof: "#28323f", window: "#ffb24a", tree: "#24412f", trunk: "#3a3026", person: "#a9b6c6", pole: "#5b6878",
+  lamp: "#ffb24a", lampOn: true, cone: "#c8f03c", coneAdd: true, coneOpacity: 0.09, zone: "#c8f03c", zoneEdge: "#c8f03c",
+  zoneOpacity: 0.16, alert: "#f0625a", box: "#c8f03c",
+};
+
+/** Day: the portfolio's pale sky palette, white house, navy roof, blue camera cones. */
+const DAY: Palette = {
+  sky: "#eef6fc", ground: "#dbe8f4", lawn: "#cfe5d6", path: "#c3d3e4", road: "#cad6e3", wall: "#aebfd3", wallTop: "#8ea3bd",
+  house: "#ffffff", roof: "#26365c", window: "#9fc3e6", tree: "#8fbf9e", trunk: "#8a7a66", person: "#0b1229", pole: "#55688a",
+  lamp: "#d8e3ee", lampOn: false, cone: "#1f74b4", coneAdd: false, coneOpacity: 0.1, zone: "#d9f24a", zoneEdge: "#5f7d00",
+  zoneOpacity: 0.55, alert: "#d23a32", box: "#4d6b00",
+};
+
+const Pal = createContext<Palette>(NIGHT);
 
 /** Walkway zone on the ground, as [x, z] corners. */
 const ZONE: [number, number][] = [[3.1, -3.6], [5.5, -3.6], [5.5, 0.6], [3.1, 0.6]];
@@ -86,6 +90,7 @@ function Block({ pos, size, color }: { pos: [number, number, number]; size: [num
 
 /** A lit window: a flat warm panel just in front of the wall. */
 function Window({ pos, size, rotY = 0 }: { pos: [number, number, number]; size: [number, number]; rotY?: number }) {
+  const C = useContext(Pal);
   return (
     <mesh position={pos} rotation={[0, rotY, 0]}>
       <planeGeometry args={size} />
@@ -95,6 +100,7 @@ function Window({ pos, size, rotY = 0 }: { pos: [number, number, number]; size: 
 }
 
 function Tree({ x, z, s = 1 }: { x: number; z: number; s?: number }) {
+  const C = useContext(Pal);
   return (
     <group position={[x, 0, z]} scale={s}>
       <mesh position={[0, 0.45, 0]}><cylinderGeometry args={[0.08, 0.11, 0.9, 6]} /><meshLambertMaterial color={C.trunk} /></mesh>
@@ -105,12 +111,13 @@ function Tree({ x, z, s = 1 }: { x: number; z: number; s?: number }) {
 
 /** Street lamp at the gate: a pole, a warm bulb and a real point light. */
 function StreetLamp({ x, z }: { x: number; z: number }) {
+  const C = useContext(Pal);
   return (
     <group position={[x, 0, z]}>
       <mesh position={[0, 1.6, 0]}><cylinderGeometry args={[0.04, 0.06, 3.2, 6]} /><meshLambertMaterial color={C.pole} /></mesh>
       <mesh position={[0.32, 3.18, 0]}><boxGeometry args={[0.7, 0.06, 0.08]} /><meshLambertMaterial color={C.pole} /></mesh>
       <mesh position={[0.62, 3.08, 0]}><sphereGeometry args={[0.11, 12, 8]} /><meshBasicMaterial color={C.lamp} toneMapped={false} /></mesh>
-      <pointLight position={[0.62, 2.95, 0]} color={C.lamp} intensity={60} distance={13} decay={1.5} />
+      {C.lampOn && <pointLight position={[0.62, 2.95, 0]} color={C.lamp} intensity={60} distance={13} decay={1.5} />}
     </group>
   );
 }
@@ -120,6 +127,7 @@ function CameraPole({ x, z, height = 2.4, yaw, pitch = 0.62, sweep = 0.32, speed
   x: number; z: number; height?: number; yaw: number; pitch?: number; sweep?: number; speed?: number; phase?: number;
   animate: boolean; hideRef?: React.RefObject<number>;
 }) {
+  const C = useContext(Pal);
   const head = useRef<THREE.Group>(null);
   const cone = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(({ clock }) => {
@@ -128,7 +136,7 @@ function CameraPole({ x, z, height = 2.4, yaw, pitch = 0.62, sweep = 0.32, speed
     const settle = hideRef ? smooth(0.45, 0.85, hideRef.current) : 0;
     const swing = animate ? Math.sin(clock.elapsedTime * speed + phase) * sweep : 0;
     head.current.rotation.y = yaw + swing * (1 - settle);
-    if (cone.current) cone.current.opacity = 0.09 * (1 - settle);
+    if (cone.current) cone.current.opacity = C.coneOpacity * (1 - settle);
   });
   const reach = 4.8;
   return (
@@ -140,8 +148,8 @@ function CameraPole({ x, z, height = 2.4, yaw, pitch = 0.62, sweep = 0.32, speed
           <mesh position={[0, 0, 0.34]}><circleGeometry args={[0.05, 12]} /><meshBasicMaterial color={C.alert} toneMapped={false} /></mesh>
           <mesh position={[0, 0, reach / 2]} rotation={[-Math.PI / 2, 0, 0]}>
             <coneGeometry args={[1.8, reach, 32, 1, true]} />
-            <meshBasicMaterial ref={cone} color={C.cone} transparent opacity={0.09} depthWrite={false} side={THREE.DoubleSide}
-              blending={THREE.AdditiveBlending} />
+            <meshBasicMaterial ref={cone} color={C.cone} transparent opacity={C.coneOpacity} depthWrite={false} side={THREE.DoubleSide}
+              blending={C.coneAdd ? THREE.AdditiveBlending : THREE.NormalBlending} />
           </mesh>
         </group>
       </group>
@@ -150,6 +158,7 @@ function CameraPole({ x, z, height = 2.4, yaw, pitch = 0.62, sweep = 0.32, speed
 }
 
 function Zone({ alertRef }: { alertRef: React.RefObject<boolean> }) {
+  const C = useContext(Pal);
   const fill = useRef<THREE.MeshBasicMaterial>(null);
   const edge = useRef<THREE.LineBasicMaterial>(null);
   const shape = useMemo(() => {
@@ -159,25 +168,26 @@ function Zone({ alertRef }: { alertRef: React.RefObject<boolean> }) {
     return s;
   }, []);
   const outline = useMemo(() => new Float32Array(ZONE.flatMap(([x, z]) => [x, 0.03, z])), []);
-  const red = useMemo(() => new THREE.Color(C.alert), []);
-  const lime = useMemo(() => new THREE.Color(C.zone), []);
+  const red = useMemo(() => new THREE.Color(C.alert), [C]);
+  const lime = useMemo(() => new THREE.Color(C.zone), [C]);
+  const edgeColor = useMemo(() => new THREE.Color(C.zoneEdge), [C]);
 
   useFrame(({ clock }) => {
     const on = alertRef.current;
-    const pulse = on ? 0.28 + Math.sin(clock.elapsedTime * 6) * 0.08 : 0.16;
+    const pulse = on ? 0.3 + Math.sin(clock.elapsedTime * 6) * 0.08 : C.zoneOpacity;
     if (fill.current) { fill.current.color.copy(on ? red : lime); fill.current.opacity = pulse; }
-    edge.current?.color.copy(on ? red : lime);
+    edge.current?.color.copy(on ? red : edgeColor);
   });
 
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
         <shapeGeometry args={[shape]} />
-        <meshBasicMaterial ref={fill} color={C.zone} transparent opacity={0.16} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial ref={fill} color={C.zone} transparent opacity={C.zoneOpacity} depthWrite={false} toneMapped={false} />
       </mesh>
       <lineLoop>
         <bufferGeometry><bufferAttribute attach="attributes-position" args={[outline, 3]} /></bufferGeometry>
-        <lineBasicMaterial ref={edge} color={C.zone} toneMapped={false} />
+        <lineBasicMaterial ref={edge} color={C.zoneEdge} toneMapped={false} />
       </lineLoop>
     </group>
   );
@@ -189,6 +199,7 @@ function Visitor({ animate, progress, alertRef, onAlert }: {
   alertRef: React.RefObject<boolean>;
   onAlert: (inZone: boolean) => void;
 }) {
+  const C = useContext(Pal);
   const body = useRef<THREE.Group>(null);
   const t = useRef(animate ? 0.06 : IN_ZONE_T);
   const tmp = useMemo(() => new THREE.Vector3(), []);
@@ -222,9 +233,9 @@ function Visitor({ animate, progress, alertRef, onAlert }: {
 
   return (
     <group ref={body}>
-      <mesh position={[0, 0.55, 0]}><capsuleGeometry args={[0.17, 0.62, 4, 10]} /><meshLambertMaterial color="#a9b6c6" /></mesh>
-      <mesh position={[0, 1.14, 0]}><sphereGeometry args={[0.13, 12, 10]} /><meshLambertMaterial color="#a9b6c6" /></mesh>
-      <lineSegments geometry={box} position={[0, 0.68, 0]}><lineBasicMaterial color={C.cone} toneMapped={false} /></lineSegments>
+      <mesh position={[0, 0.55, 0]}><capsuleGeometry args={[0.17, 0.62, 4, 10]} /><meshLambertMaterial color={C.person} /></mesh>
+      <mesh position={[0, 1.14, 0]}><sphereGeometry args={[0.13, 12, 10]} /><meshLambertMaterial color={C.person} /></mesh>
+      <lineSegments geometry={box} position={[0, 0.68, 0]}><lineBasicMaterial color={C.box} toneMapped={false} /></lineSegments>
     </group>
   );
 }
@@ -264,6 +275,7 @@ function CameraRig({ progress, animate }: { progress: React.RefObject<number>; a
 function Compound({ animate, simple, progress, onAlert }: {
   animate: boolean; simple: boolean; progress: React.RefObject<number>; onAlert: (inZone: boolean) => void;
 }) {
+  const C = useContext(Pal);
   const alertRef = useRef(false);
   return (
     <group position={OFFSET.toArray()}>
@@ -272,7 +284,7 @@ function Compound({ animate, simple, progress, onAlert }: {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-3.6, 0.005, 3.6]}><planeGeometry args={[6.2, 4.6]} /><meshLambertMaterial color={C.lawn} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.1, 0.01, 4.6]}><planeGeometry args={[1.4, 5]} /><meshLambertMaterial color={C.path} /></mesh>
       <mesh rotation={[-Math.PI / 2, 0, -0.5]} position={[2.2, 0.01, 1.9]}><planeGeometry args={[1.3, 3.4]} /><meshLambertMaterial color={C.path} /></mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 10.2]}><planeGeometry args={[60, 4.2]} /><meshLambertMaterial color="#0c1219" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.006, 10.2]}><planeGeometry args={[60, 4.2]} /><meshLambertMaterial color={C.road} /></mesh>
 
       {/* Boundary wall with the gate gap at the front */}
       <Block pos={[0, 0, -7]} size={[15, 1.1, 0.22]} color={C.wall} />
@@ -314,13 +326,15 @@ function Compound({ animate, simple, progress, onAlert }: {
   );
 }
 
-export default function NightScene({ animate, active, simple, progress, onAlert }: {
+export default function NightScene({ day = false, animate, active, simple, progress, onAlert }: {
+  day?: boolean;
   animate: boolean;
   active: boolean;
   simple: boolean;
   progress: React.RefObject<number>;
   onAlert: (inZone: boolean) => void;
 }) {
+  const C = day ? DAY : NIGHT;
   return (
     <Canvas
       dpr={simple ? [1, 1.25] : [1, 1.5]}
@@ -329,13 +343,25 @@ export default function NightScene({ animate, active, simple, progress, onAlert 
       gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       aria-hidden
     >
-      <color attach="background" args={[C.sky]} />
-      <fog attach="fog" args={[C.sky, 22, 52]} />
-      <CameraRig progress={progress} animate={animate} />
-      <hemisphereLight args={["#5d7ba6", "#0a0e14", 2.4]} />
-      <directionalLight position={[-8, 14, -6]} intensity={1.6} color="#9db8dc" />
-      <directionalLight position={[10, 8, 12]} intensity={0.5} color="#6d84a8" />
-      <Compound animate={animate} simple={simple} progress={progress} onAlert={onAlert} />
+      <Pal.Provider value={C}>
+        <color attach="background" args={[C.sky]} />
+        <fog attach="fog" args={[C.sky, 22, 52]} />
+        <CameraRig progress={progress} animate={animate} />
+        {day ? (
+          <>
+            <hemisphereLight args={["#ffffff", "#9fb0c8", 2.1]} />
+            <directionalLight position={[7, 13, 5]} intensity={2.4} color="#fff6e8" />
+            <directionalLight position={[-9, 6, -7]} intensity={0.6} color="#cfe2f5" />
+          </>
+        ) : (
+          <>
+            <hemisphereLight args={["#5d7ba6", "#0a0e14", 2.4]} />
+            <directionalLight position={[-8, 14, -6]} intensity={1.6} color="#9db8dc" />
+            <directionalLight position={[10, 8, 12]} intensity={0.5} color="#6d84a8" />
+          </>
+        )}
+        <Compound animate={animate} simple={simple} progress={progress} onAlert={onAlert} />
+      </Pal.Provider>
     </Canvas>
   );
 }

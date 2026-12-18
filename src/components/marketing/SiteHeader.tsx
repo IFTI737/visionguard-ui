@@ -15,7 +15,7 @@ const LINKS = [
 ];
 
 /**
- * On the home page the header sits on the night scene with no background,
+ * On the home page the header sits on the 3D scene with no background,
  * and gains a solid bar once the visitor scrolls past the first screen.
  */
 export function SiteHeader() {
@@ -34,7 +34,7 @@ export function SiteHeader() {
   const overScene = home && !solid && !open;
   return (
     <header className={`${home ? "fixed" : "sticky"} inset-x-0 top-0 z-40 transition-colors duration-300 ${
-      overScene ? "vg-night bg-transparent" : "border-b border-line bg-paper/90 backdrop-blur-md"}`}>
+      overScene ? "bg-transparent" : "border-b border-line bg-paper/90 backdrop-blur-md"}`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5 sm:px-8">
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-7 md:flex">

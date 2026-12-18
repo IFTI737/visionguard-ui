@@ -8,21 +8,21 @@
   The v1 token names (brand, ink, muted, line, pale, danger, success) are kept so v1 screens still render.
 */
 @theme {
-  --color-ink: #0e1a2b;
-  --color-ink-2: #33445c;
-  --color-muted: #5a6b82;
-  --color-line: #d6dfea;
-  --color-line-strong: #b9c7d8;
-  --color-pale: #eef3f8;
+  --color-ink: #0b1229;
+  --color-ink-2: #26365c;
+  --color-muted: #55688a;
+  --color-line: #dae1e9;
+  --color-line-strong: #cad2da;
+  --color-pale: #eef6fc;
   --color-paper: #ffffff;
   --color-night: #0b1422;
   --color-night-2: #14213a;
 
-  --color-brand: #1f6fb2;
-  --color-brand-dark: #185a91;
-  --color-brand-tint: #e6f0f9;
+  --color-brand: #1f74b4;
+  --color-brand-dark: #185d91;
+  --color-brand-tint: #e2eff9;
 
-  --color-signal: #c8f03c;
+  --color-signal: #d9f24a;
   --color-signal-ink: #1d2a05;
 
   --color-danger: #c0322b;
@@ -34,8 +34,8 @@
   --color-success-tint: #e5f4ec;
 
   /* The main button. Blue on the light theme, near-white on the dark one. */
-  --color-action: #1f6fb2;
-  --color-action-hover: #185a91;
+  --color-action: #1f74b4;
+  --color-action-hover: #185d91;
   --color-on-action: #ffffff;
 
   /* Radius follows hierarchy: controls are tight, panels softer, video wells square. */
@@ -85,9 +85,25 @@ html[data-theme="dark"] .vg-themed,
   --color-warn: #e0a43a;
   --color-warn-tint: #2a2110;
   --color-action: #e8eef5;
+  --color-signal: #c8f03c;
   --color-action-hover: #ffffff;
   --color-on-action: #080c12;
   color-scheme: dark;
+}
+
+/* Light theme on the public pages: the portfolio's day palette (pale sky ground, white panels, navy ink). */
+html:not([data-theme="dark"]) .vg-themed {
+  --color-paper: #eef6fc;
+  --color-pale: #e2eff9;
+  --color-night-2: #ffffff;
+  --giant-base: #d8e8f5;
+  --giant-mid: #7cc0ec;
+  --giant-hot: #1f74b4;
+}
+html[data-theme="dark"] .vg-themed {
+  --giant-base: #151c27;
+  --giant-mid: #4d6b12;
+  --giant-hot: #c8f03c;
 }
 
 html,
@@ -192,4 +208,15 @@ body {
   background: var(--color-ink);
   border: 4px solid var(--color-paper);
   box-shadow: 0 0 0 1px var(--color-line-strong);
+}
+
+/* Footer word mark: a spotlight of colour follows the pointer through the letters. */
+.giant {
+  --mx: 50%;
+  --my: 50%;
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  background-image: radial-gradient(circle 22vw at var(--mx) var(--my), var(--giant-hot) 0%, var(--giant-mid) 35%, var(--giant-base) 70%),
+    linear-gradient(var(--giant-base), var(--giant-base));
 }
