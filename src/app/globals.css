@@ -229,3 +229,47 @@ body {
   padding-left: 1rem;
   font-size: 1rem;
 }
+
+/* Sign-in screen: the card slides between the left and right halves; the form inside swings in. */
+.auth-track {
+  container-type: inline-size;
+}
+.auth-card {
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+}
+@media (min-width: 1024px) {
+  .auth-card[data-right="true"] {
+    transform: translateX(calc(100cqw - 100%));
+  }
+}
+.auth-swap {
+  animation: auth-swap-l 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left center;
+}
+.auth-swap[data-dir="r"] {
+  animation-name: auth-swap-r;
+  transform-origin: right center;
+}
+@keyframes auth-swap-r {
+  0% { opacity: 0; transform: perspective(1100px) translateX(-60px) rotateY(-22deg); }
+  45% { opacity: 0.6; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes auth-swap-l {
+  0% { opacity: 0; transform: perspective(1100px) translateX(60px) rotateY(22deg); }
+  45% { opacity: 0.6; }
+  100% { opacity: 1; transform: none; }
+}
+.auth-wash {
+  background: linear-gradient(90deg, var(--color-paper) 0%, color-mix(in oklab, var(--color-paper) 55%, transparent) 38%, transparent 62%);
+  transition: opacity 0.9s;
+}
+.auth-wash-right {
+  background: linear-gradient(270deg, var(--color-paper) 0%, color-mix(in oklab, var(--color-paper) 55%, transparent) 38%, transparent 62%);
+}
+@media (max-width: 1023px) {
+  .auth-wash,
+  .auth-wash-right {
+    background: color-mix(in oklab, var(--color-paper) 45%, transparent);
+  }
+}
