@@ -17,6 +17,8 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const THEME_INIT = `try{document.documentElement.dataset.theme=localStorage.getItem("vg-theme")==="light"?"light":"dark"}catch(e){}`;
+
 export const metadata: Metadata = {
   title: {
     default: "VisionGuard",
@@ -34,7 +36,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${archivo.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        {/* Sets the saved theme before the first paint, so the page never flashes the wrong colours. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-full">{children}</body>
     </html>
   );

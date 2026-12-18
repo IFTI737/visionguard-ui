@@ -33,6 +33,11 @@
   --color-success: #15834a;
   --color-success-tint: #e5f4ec;
 
+  /* The main button. Blue on the light theme, near-white on the dark one. */
+  --color-action: #1f6fb2;
+  --color-action-hover: #185a91;
+  --color-on-action: #ffffff;
+
   /* Radius follows hierarchy: controls are tight, panels softer, video wells square. */
   --radius-ctl: 6px;
   --radius-panel: 10px;
@@ -52,6 +57,37 @@
 @theme inline {
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/*
+  Dark theme. Pages opt in with .vg-themed (follows the toggle) or .vg-night (always dark,
+  used for the night-time hero). Utilities read these variables, so a whole subtree flips.
+  Every text colour here passes 4.5:1 on both the ground and the raised panel.
+*/
+html[data-theme="dark"] .vg-themed,
+.vg-night {
+  --color-paper: #080c12;
+  --color-pale: #0d131c;
+  --color-ink: #e8eef5;
+  --color-ink-2: #b4c0ce;
+  --color-muted: #8494a8;
+  --color-line: #1c2633;
+  --color-line-strong: #2c3a4b;
+  --color-night: #05080c;
+  --color-night-2: #111924;
+  --color-brand: #5aa7ea;
+  --color-brand-dark: #8cc4f2;
+  --color-brand-tint: #0f2236;
+  --color-danger: #f0625a;
+  --color-danger-tint: #2a1214;
+  --color-success: #3fbf7f;
+  --color-success-tint: #0f2419;
+  --color-warn: #e0a43a;
+  --color-warn-tint: #2a2110;
+  --color-action: #e8eef5;
+  --color-action-hover: #ffffff;
+  --color-on-action: #080c12;
+  color-scheme: dark;
 }
 
 html,
@@ -119,4 +155,41 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Night camera look: what an IR camera records after dark. */
+.ir-footage {
+  filter: grayscale(1) contrast(1.25) brightness(0.62);
+}
+
+/* Slider used by the time-of-day demo on the home page. */
+.zone-clock {
+  height: 28px;
+  cursor: pointer;
+}
+.zone-clock::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+.zone-clock::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+.zone-clock::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  border: 4px solid var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-line-strong);
+}
+.zone-clock::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  border: 4px solid var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-line-strong);
 }

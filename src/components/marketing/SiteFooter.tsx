@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/shell/Logo";
 
 const COLS = [
-  { title: "Product", links: [["How it works", "/#how"], ["For your place", "/#packs"], ["Pricing", "/pricing"]] },
+  { title: "Product", links: [["How it works", "/#how"], ["For your place", "/#places"], ["Pricing", "/pricing"]] },
   { title: "Account", links: [["Log in", "/login"], ["Create an account", "/register"], ["Support", "/support"]] },
 ];
 
