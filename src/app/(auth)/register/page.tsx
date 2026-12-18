@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Create an account" };
 export default function RegisterPage() {
   return (
     <>
-      <AuthHeading title="Create your account" body={<>Already have one? <Link href="/login" className="text-brand hover:underline">Log in</Link></>} />
+      <AuthHeading title="Create your account" body={<>Already have one? <Link href="/login" className="font-medium text-brand-dark underline-offset-4 hover:underline">Log in</Link></>} />
       <SimpleForm
         submit="Create account"
         next="/verify-email"

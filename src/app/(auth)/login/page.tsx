@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Log in" };
 export default function LoginPage() {
   return (
     <>
-      <AuthHeading title="Log in" body={<>New to VisionGuard? <Link href="/register" className="text-brand hover:underline">Create an account</Link></>} />
+      <AuthHeading title="Welcome back" body={<>New to VisionGuard? <Link href="/register" className="font-medium text-brand-dark underline-offset-4 hover:underline">Create an account</Link></>} />
       <Suspense>
         <LoginForm />
       </Suspense>

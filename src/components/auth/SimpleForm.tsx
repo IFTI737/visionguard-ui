@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Field, Input } from "@/components/ui/Field";
+import { Field, Input, PasswordInput } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { useSession, type DemoPersona } from "@/lib/session";
 
@@ -30,7 +30,7 @@ export function SimpleForm({
   const signIn = useSession((s) => s.signIn);
   const [sent, setSent] = useState(false);
 
-  if (sent && done) return <div role="status" className="rounded-panel border border-line bg-pale p-4 text-sm text-ink-2">{done}</div>;
+  if (sent && done) return <div role="status" className="rounded-sheet border border-line bg-pale p-5 text-[0.9375rem] text-ink-2">{done}</div>;
 
   return (
     <form
@@ -44,11 +44,15 @@ export function SimpleForm({
     >
       {fields.map((f) => (
         <Field key={f.name} label={f.label} htmlFor={f.name} hint={f.hint}>
-          <Input id={f.name} name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue}
-            autoComplete={f.autoComplete} inputMode={f.inputMode} />
+          {f.type === "password" ? (
+            <PasswordInput id={f.name} name={f.name} defaultValue={f.defaultValue} autoComplete={f.autoComplete} />
+          ) : (
+            <Input id={f.name} name={f.name} type={f.type ?? "text"} defaultValue={f.defaultValue}
+              autoComplete={f.autoComplete} inputMode={f.inputMode} />
+          )}
         </Field>
       ))}
-      <Button type="submit" size="lg" className="mt-1">{submit}</Button>
+      <Button type="submit" size="lg" className="mt-2 rounded-full">{submit}</Button>
     </form>
   );
 }

@@ -244,13 +244,13 @@ const POS = new THREE.Vector3();
 const LOOK = new THREE.Vector3();
 
 /** Moves the camera along the scroll path, with a slow drift so the wide view never looks frozen. */
-function CameraRig({ progress, animate }: { progress: React.RefObject<number>; animate: boolean }) {
-  const eased = useRef(progress.current);
+function CameraRig({ progress, animate, camAt }: { progress: React.RefObject<number>; animate: boolean; camAt?: number }) {
+  const eased = useRef(camAt ?? progress.current);
 
   useFrame((state, dt) => {
     const camera = state.camera as THREE.PerspectiveCamera;
     // Ease toward the scroll position so a wheel step glides instead of jumping.
-    eased.current += (progress.current - eased.current) * Math.min(1, dt * 6);
+    eased.current += ((camAt ?? progress.current) - eased.current) * Math.min(1, dt * 6);
     const p = smooth(0.12, 0.92, eased.current);
     // Narrow screens need the wide view further back to fit the compound.
     const back = state.size.width < state.size.height ? 1.45 : 1;
@@ -326,8 +326,10 @@ function Compound({ animate, simple, progress, onAlert }: {
   );
 }
 
-export default function NightScene({ day = false, animate, active, simple, progress, onAlert }: {
+export default function NightScene({ day = false, camAt, animate, active, simple, progress, onAlert }: {
   day?: boolean;
+  /** Holds the camera at one point of the scroll path (used on the sign-in pages). */
+  camAt?: number;
   animate: boolean;
   active: boolean;
   simple: boolean;
@@ -346,7 +348,7 @@ export default function NightScene({ day = false, animate, active, simple, progr
       <Pal.Provider value={C}>
         <color attach="background" args={[C.sky]} />
         <fog attach="fog" args={[C.sky, 22, 52]} />
-        <CameraRig progress={progress} animate={animate} />
+        <CameraRig progress={progress} animate={animate} camAt={camAt} />
         {day ? (
           <>
             <hemisphereLight args={["#ffffff", "#9fb0c8", 2.1]} />

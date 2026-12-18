@@ -220,3 +220,12 @@ body {
   background-image: radial-gradient(circle 22vw at var(--mx) var(--my), var(--giant-hot) 0%, var(--giant-mid) 35%, var(--giant-base) 70%),
     linear-gradient(var(--giant-base), var(--giant-base));
 }
+
+/* Sign-in pages: taller, softer inputs, as on the portfolio's contact form. */
+.auth input:not([type="checkbox"]):not([type="radio"]),
+.auth select {
+  height: 3rem;
+  border-radius: 12px;
+  padding-left: 1rem;
+  font-size: 1rem;
+}
