@@ -25,7 +25,7 @@ export function Toaster() {
         <div key={t.id} className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-panel bg-ink px-4 py-3 text-sm text-paper shadow-lg shadow-night/20 [animation:toast-in_160ms_ease-out]">
           <Check className="size-4 shrink-0 text-signal" aria-hidden />
           <span className="flex-1">{t.text}</span>
-          <button type="button" aria-label="Dismiss" onClick={() => drop(t.id)} className="text-white/60 hover:text-white">
+          <button type="button" aria-label="Dismiss" onClick={() => drop(t.id)} className="text-paper/60 hover:text-paper">
             <X className="size-4" />
           </button>
         </div>

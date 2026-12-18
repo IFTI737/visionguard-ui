@@ -7,6 +7,7 @@ import { DataTable } from "@/components/ui/DataTable";
 import { StatusBadge } from "@/components/ui/Badge";
 import { RequirePermission } from "@/components/ui/Can";
 import { DemoAction, DialogButton } from "@/components/ui/Actions";
+import { GatewayDemo } from "@/components/live/GatewayDemo";
 
 export const metadata: Metadata = { title: "Devices" };
 
@@ -18,6 +19,7 @@ export default async function DevicesPage({ params }: PageProps<"/sites/[siteId]
       <PageHeader title="Devices" description="The box on your network that reads the cameras and runs the AI. A Raspberry Pi or an old phone works."
         actions={<DialogButton label="Add device" title="Add a device" submit="Add and get pairing code" done="Device added. Pairing code: 482-913 (valid 10 minutes)."
           fields={[{ name: "name", label: "Name", defaultValue: "Shop gateway" }, { name: "kind", label: "Type", type: "select", options: ["Gateway (Raspberry Pi, mini PC)", "Phone or browser"] }]} />} />
+      <GatewayDemo liveHref={`/sites/${siteId}/live`} />
       <Panel flush>
         <DataTable label="Devices"
           columns={[{ header: "Device" }, { header: "Status" }, { header: "Cameras" }, { header: "Last seen", hideOnMobile: true }, { header: "" }]}

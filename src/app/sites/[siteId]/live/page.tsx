@@ -5,6 +5,7 @@ import { RequirePermission } from "@/components/ui/Can";
 import { DemoAction } from "@/components/ui/Actions";
 import { VideoWell, WALKWAY_BOXES } from "@/components/ui/VideoWell";
 import { ago } from "@/lib/format";
+import { LiveDetector } from "@/components/live/LiveDetector";
 
 export const metadata: Metadata = { title: "Live view" };
 
@@ -14,6 +15,8 @@ export default async function LivePage({ params }: PageProps<"/sites/[siteId]/li
   return (
     <RequirePermission perm="live.view" backHref={`/sites/${siteId}`}>
       <PageHeader title="Live view" description="What each camera sees now. Lime boxes are what the AI detected; zones turn red when a rule fires." />
+      <LiveDetector />
+      <h2 className="type-heading mb-3 text-lg text-ink">All cameras</h2>
       <ul className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
         {cams.map((c, i) => {
           const zone = zones.find((z) => z.cameraId === c.id);
