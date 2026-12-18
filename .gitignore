@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Large third-party design skills: installed locally from skills-lock.json, not stored in git
+/.claude/skills/design-taste-frontend/
+/.claude/skills/ui-ux-pro-max/
