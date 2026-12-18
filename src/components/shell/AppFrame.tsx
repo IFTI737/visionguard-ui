@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Bell, Check, ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Menu, X } from "lucide-react";
 import { Logo, LogoMark } from "./Logo";
 import { Toaster } from "@/components/ui/Toast";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { accountNav, adminNav, siteNav, siteTabs, type NavGroup, type NavItem } from "./nav";
 import { PERSONAS, homeFor, useCan, usePersona, useSession, type DemoPersona } from "@/lib/session";
 import { useHydrated } from "@/lib/useHydrated";
@@ -65,7 +66,7 @@ export function AppFrame({
   const staffOnly = kind === "admin" && hydrated && persona.platformRole === "customer";
 
   return (
-    <div className="min-h-dvh bg-pale">
+    <div className="vg-app min-h-dvh bg-pale text-ink">
       {/* Sidebar: full on desktop, icon rail on tablet, hidden on phones (drawer instead). */}
       <aside
         className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-paper md:flex ${rail ? "w-16" : "w-16 lg:w-60"}`}
@@ -124,9 +125,10 @@ export function AppFrame({
               <Link href={`/sites/${siteId}/alerts`} aria-label="Alerts, 2 active"
                 className="relative grid size-10 place-items-center rounded-ctl text-ink-2 hover:bg-pale">
                 <Bell className="size-5" />
-                <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-4 text-white">2</span>
+                <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-4 text-on-action">2</span>
               </Link>
             )}
+            <ThemeToggle />
             <UserMenu />
           </div>
         </header>
@@ -230,7 +232,7 @@ function UserMenu() {
     <div ref={ref} className="relative">
       <button type="button" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}
         className="flex h-10 items-center gap-2 rounded-ctl pr-1.5 pl-1 hover:bg-pale">
-        <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-white">{hydrated ? initials : ""}</span>
+        <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-paper">{hydrated ? initials : ""}</span>
         <span className="hidden text-left sm:block">
           <span className="block text-sm leading-4 font-medium text-ink">{hydrated ? persona.name : " "}</span>
           <span className="block text-2xs text-muted">{hydrated ? PERSONA_LABEL[persona.key] : " "}</span>

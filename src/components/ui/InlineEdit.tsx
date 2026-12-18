@@ -51,7 +51,7 @@ export function InlineEdit({
             if (e.key === "Enter") commit();
             if (e.key === "Escape") setEditing(false);
           }}
-          className={`min-w-0 rounded-md border border-brand bg-white px-2 py-1 text-ink outline-none ring-3 ring-brand-tint ${inputClassName}`}
+          className={`min-w-0 rounded-md border border-brand bg-paper px-2 py-1 text-ink outline-none ring-3 ring-brand-tint ${inputClassName}`}
         />
         <button
           type="button"

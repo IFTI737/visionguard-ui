@@ -65,6 +65,7 @@
   Every text colour here passes 4.5:1 on both the ground and the raised panel.
 */
 html[data-theme="dark"] .vg-themed,
+html[data-theme="dark"] .vg-app,
 .vg-night {
   --color-paper: #080c12;
   --color-pale: #0d131c;
@@ -89,6 +90,15 @@ html[data-theme="dark"] .vg-themed,
   --color-action-hover: #ffffff;
   --color-on-action: #080c12;
   color-scheme: dark;
+}
+
+/* Inside the app on the dark theme: a dark ground with slightly lighter panels, like a control room. */
+html[data-theme="dark"] .vg-app {
+  --color-pale: #080c12;
+  --color-paper: #0f1620;
+  --color-night-2: #151e2b;
+  --color-line: #1e2937;
+  --color-line-strong: #2e3c4e;
 }
 
 /* Light theme on the public pages: the portfolio's day palette (pale sky ground, white panels, navy ink). */

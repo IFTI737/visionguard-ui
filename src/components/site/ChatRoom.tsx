@@ -28,7 +28,7 @@ export function ChatRoom({ title, initial }: { title: string; initial: M[] }) {
             ) : (
               <li key={m.id} className={`flex max-w-[85%] flex-col ${m.mine ? "items-end self-end" : "items-start"}`}>
                 <span className="mb-1 text-2xs text-muted">{m.mine ? "You" : `${m.author} · ${m.authorRole}`}{m.when && ` · ${m.when}`}</span>
-                <span className={`rounded-panel px-3.5 py-2 text-sm ${m.mine ? "bg-brand text-white" : "bg-pale text-ink"}`}>{m.body}</span>
+                <span className={`rounded-panel px-3.5 py-2 text-sm ${m.mine ? "bg-action text-on-action" : "bg-pale text-ink"}`}>{m.body}</span>
               </li>
             ),
           )}
@@ -45,7 +45,7 @@ export function ChatRoom({ title, initial }: { title: string; initial: M[] }) {
           <label htmlFor="msg" className="sr-only">Message</label>
           <input id="msg" value={text} onChange={(e) => setText(e.target.value)} placeholder="Write to the team"
             className="h-11 flex-1 rounded-ctl border border-line-strong px-3 text-[0.9375rem] placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none" />
-          <button type="submit" aria-label="Send" className="grid size-11 place-items-center rounded-ctl bg-brand text-white hover:bg-brand-dark">
+          <button type="submit" aria-label="Send" className="grid size-11 place-items-center rounded-ctl bg-action text-on-action hover:bg-brand-dark">
             <SendHorizonal className="size-5" />
           </button>
         </div>

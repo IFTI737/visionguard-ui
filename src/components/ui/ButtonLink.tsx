@@ -3,8 +3,8 @@ import Link from "next/link";
 type Variant = "primary" | "secondary";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-dark shadow-sm shadow-brand/20",
-  secondary: "border border-line bg-white text-ink hover:border-brand hover:text-brand",
+  primary: "bg-action text-on-action hover:bg-brand-dark shadow-sm shadow-brand/20",
+  secondary: "border border-line bg-paper text-ink hover:border-brand hover:text-brand",
 };
 
 interface ButtonLinkProps extends React.ComponentProps<typeof Link> {

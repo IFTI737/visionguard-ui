@@ -55,7 +55,7 @@ export function DataTable({
                 type="button"
                 aria-pressed={on}
                 onClick={() => { setFilter(f.value); setPageIndex(0); }}
-                className={`h-8 rounded-ctl px-3 text-sm transition-colors ${on ? "bg-ink text-white" : "text-ink-2 hover:bg-pale"}`}
+                className={`h-8 rounded-ctl px-3 text-sm transition-colors ${on ? "bg-ink text-paper" : "text-ink-2 hover:bg-pale"}`}
               >
                 {f.label} <span className={on ? "text-white/70" : "text-muted"}>{count}</span>
               </button>
