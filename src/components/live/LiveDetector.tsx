@@ -242,7 +242,7 @@ export function LiveDetector() {
               </span>
             )}
             {hot && (
-              <span role="status" className="absolute top-3 right-3 rounded-full bg-danger px-3 py-1 text-sm font-medium text-white">Person in zone</span>
+              <span role="status" className="absolute top-3 right-3 rounded-full bg-[#c0322b] px-3 py-1 text-sm font-medium text-white">Person in zone</span>
             )}
             {editing && (
               <span className="absolute inset-x-3 bottom-3 rounded-panel bg-night/80 px-3 py-2 text-center text-sm text-white">

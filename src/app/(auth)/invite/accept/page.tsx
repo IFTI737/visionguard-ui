@@ -9,7 +9,7 @@ export default function AcceptInvitePage() {
   return (
     <>
       <AuthHeading title="Join Rahim's House" body="Rahim Uddin invited you to help watch this site." />
-      <div className="mb-6 rounded-panel border border-line p-4">
+      <div className="mb-6 border-y border-line py-4">
         <KeyValue rows={[["Site", "Rahim's House, Uttara"], ["Your role", "Guard"], ["Areas", "Front gate, Side walkway"]]} />
       </div>
       <SimpleForm submit="Accept and open the site" next="/sites/uttara-home" signInAs="guard" fields={[]} />

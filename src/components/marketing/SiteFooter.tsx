@@ -56,7 +56,7 @@ export function SiteFooter() {
         </nav>
         <DhakaClock />
         <button type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="grid size-14 place-items-center rounded-full bg-action text-on-action shadow-[0_12px_30px_-10px] shadow-brand/60 transition-transform duration-300 hover:-translate-y-1">
+          className="grid size-14 place-items-center rounded-full bg-action text-on-action transition-transform duration-300 hover:-translate-y-1">
           <ArrowUp className="size-5" />
         </button>
       </div>

@@ -57,7 +57,7 @@ export function DataTable({
                 onClick={() => { setFilter(f.value); setPageIndex(0); }}
                 className={`h-8 rounded-ctl px-3 text-sm transition-colors ${on ? "bg-ink text-paper" : "text-ink-2 hover:bg-pale"}`}
               >
-                {f.label} <span className={on ? "text-white/70" : "text-muted"}>{count}</span>
+                {f.label} <span className={on ? "text-paper/75" : "text-muted"}>{count}</span>
               </button>
             );
           })}

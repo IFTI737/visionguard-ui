@@ -55,7 +55,7 @@ export function VideoWell({
           {label ? (
             <span className="bg-white/20 px-1.5 font-mono text-[11px] leading-4">{label}</span>
           ) : live ? (
-            <span className="inline-flex items-center gap-1 bg-danger px-1.5 font-mono text-[11px] leading-4 tracking-wide">
+            <span className="inline-flex items-center gap-1 bg-[#c0322b] px-1.5 font-mono text-[11px] leading-4 tracking-wide">
               <span className="size-1.5 rounded-full bg-white" aria-hidden /> LIVE
             </span>
           ) : (
