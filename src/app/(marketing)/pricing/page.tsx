@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
-import { getPacks, getPlans } from "@/lib/api";
+import type { Plan } from "@/lib/api";
+import { packs } from "@/lib/api/mock"; // the backend gives packs only after login
 import { money } from "@/lib/format";
+import { Catalog } from "@/components/marketing/Catalog";
 import { PlanTable } from "@/components/marketing/PlanTable";
 
 export const metadata: Metadata = { title: "Pricing" };
 
-const ROWS: [string, (p: Awaited<ReturnType<typeof getPlans>>[number]) => string][] = [
+const ROWS: [string, (p: Plan) => string][] = [
   ["Price per month", (p) => money(p.priceMinor)],
   ["Cameras", (p) => `Up to ${p.cameraLimit}`],
   ["People on the team", (p) => (p.memberLimit ? `Up to ${p.memberLimit}` : "No limit")],
@@ -15,13 +17,13 @@ const ROWS: [string, (p: Awaited<ReturnType<typeof getPlans>>[number]) => string
   ["Phone call escalation", () => "Yes"],
 ];
 
-export default async function PricingPage() {
-  const [plans, packs] = await Promise.all([getPlans(), getPacks()]);
+export default function PricingPage() {
   return (
     <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
       <h1 className="type-display max-w-2xl text-4xl text-ink sm:text-display-m">Pricing</h1>
       <p className="measure mt-4 text-lg text-ink-2">One price per site. Every plan is free for 14 days, and you can change or cancel any month.</p>
 
+      <Catalog>{(plans) => (<>
       <h2 className="sr-only">Plans</h2>
       <div className="mt-12"><PlanTable plans={plans} /></div>
 
@@ -45,6 +47,8 @@ export default async function PricingPage() {
           </tbody>
         </table>
       </div>
+
+      </>)}</Catalog>
 
       <h2 className="type-heading mt-16 text-2xl text-ink">Packs</h2>
       <ul className="mt-6 divide-y divide-line border-y border-line">

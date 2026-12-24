@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel, KeyValue } from "@/components/ui/Panel";
 import { StatusBadge } from "@/components/ui/Badge";
 import { RequirePermission } from "@/components/ui/Can";
-import { DialogButton } from "@/components/ui/Actions";
+import { ActionButton } from "@/components/ui/Actions";
+import { payInvoice } from "@/resources/billing/service/billing.actions";
 
 export const metadata: Metadata = { title: "Invoice" };
 
@@ -21,11 +22,9 @@ export default async function InvoicePage({ params }: PageProps<"/sites/[siteId]
   return (
     <RequirePermission perm="billing.manage" backHref={`/sites/${siteId}`}>
       <PageHeader back={{ href: `/sites/${siteId}/billing/invoices`, label: "Invoices" }} title={inv.number}
-        meta={<StatusBadge status={inv.status} />}
+        meta={<StatusBadge status={inv.status === "open" ? "unpaid" : inv.status} />}
         actions={inv.status === "open" && (
-          <DialogButton label={`Pay ${money(inv.totalMinor)}`} title="Pay invoice" description="Demo only. No money moves."
-            submit="Pay with bKash (demo)" done={`${inv.number} paid. A receipt was emailed to you.`}
-            fields={[{ name: "method", label: "Pay with", type: "select", options: ["bKash", "Nagad", "Card"] }]} />
+          <ActionButton variant="primary" label={`Pay ${money(inv.totalMinor)}`} done="Test payment started. No real money moves." action={payInvoice.bind(null, siteId, invoiceId)} />
         )} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel title="Items" flush>

@@ -1,61 +1,51 @@
 import type { Metadata } from "next";
-import { getBilling, listAreas, listCameras } from "@/lib/api";
-import { ago, humanize } from "@/lib/format";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { Panel } from "@/components/ui/Panel";
-import { DataTable } from "@/components/ui/DataTable";
-import { StatusBadge } from "@/components/ui/Badge";
-import { Can } from "@/components/ui/Can";
-import { DialogButton } from "@/components/ui/Actions";
+import { getBilling, listAreas, listCameras, listDevices, getAccess } from "@/lib/api";
+import { ago } from "@/lib/format";
+import { DEVICE_KINDS, RECORDING_OPTIONS, recordingLabel } from "@/lib/options";
 import { Thumb } from "@/components/site/Thumb";
+import { DialogButton } from "@/components/ui/Actions";
+import { StatusBadge } from "@/components/ui/Badge";
+import { LinkButton } from "@/components/ui/Button";
+import { Can } from "@/components/ui/Can";
+import { DataTable } from "@/components/ui/DataTable";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { EmptyState, Panel } from "@/components/ui/Panel";
+import { createCamera } from "@/resources/camera/service/camera.actions";
 
 export const metadata: Metadata = { title: "Cameras" };
 
 export default async function CamerasPage({ params }: PageProps<"/sites/[siteId]/cameras">) {
   const { siteId } = await params;
-  const [cams, areas, billing] = await Promise.all([listCameras(siteId), listAreas(siteId), getBilling(siteId)]);
-  const areaName = (id: string) => areas.find((a) => a.id === id)?.name ?? "—";
-  const limit = billing?.plan.cameraLimit ?? 0;
+  const [cameras, areas, billing, access] = await Promise.all([listCameras(siteId), listAreas(siteId), getBilling(siteId), getAccess(siteId)]);
+  const devices = access.permissions.includes("cameras.manage") ? await listDevices(siteId) : [];
   return (
     <>
-      <PageHeader
-        title="Cameras"
-        description={`${cams.length} of ${limit} cameras on your ${billing?.plan.name ?? ""} plan.`}
+      <PageHeader title="Cameras" description={billing ? `${cameras.length} of ${billing.plan.cameraLimit} cameras on your ${billing.plan.name} plan.` : `${cameras.length} camera${cameras.length === 1 ? "" : "s"} on this site.`}
         actions={
           <Can perm="cameras.manage">
-            <DialogButton label="Add camera" title="Add a camera"
-              description="Use the camera's RTSP address. Your gateway must be on the same network."
-              submit="Add camera" done="Camera added. It will show Online once the gateway connects."
-              fields={[
-                { name: "name", label: "Name", defaultValue: "Back gate" },
-                { name: "area", label: "Area", type: "select", options: areas.map((a) => a.name) },
-                { name: "ref", label: "Camera address", defaultValue: "192.168.0.65:554", hint: "IP and port, as printed on the DVR or camera box." },
-                { name: "rec", label: "Recording", type: "select", options: ["Only around incidents", "Always", "Off"] },
-              ]} />
+            {devices.length === 0 ? <LinkButton href={`/sites/${siteId}/devices`}>Add a device first</LinkButton> : (
+              <DialogButton label="Add camera" title="Add a camera" submit="Add camera" done="Camera added." action={createCamera.bind(null, siteId)}
+                fields={[
+                  { name: "name", label: "Name", required: true, minLength: 2, placeholder: "Back gate" },
+                  { name: "areaId", label: "Area", type: "select", options: areas.map((a) => ({ value: a.id, label: a.name })) },
+                  { name: "device", label: "Read by", type: "select", options: devices.map((d) => ({ value: `${d.id}|${d.kind}`, label: `${d.name} (${DEVICE_KINDS[d.kind]})` })), hint: "The device must be on the same network as the camera." },
+                  { name: "sourceRef", label: "Camera address", placeholder: "rtsp://192.168.0.65:554/stream1", hint: "Printed on the DVR or the camera box. Leave empty for a phone." },
+                  { name: "recordingMode", label: "Recording", type: "select", options: RECORDING_OPTIONS },
+                ]} />
+            )}
           </Can>
-        }
-      />
+        } />
       <Panel flush>
-        <DataTable
-          label="Cameras"
-          filters={[{ label: "Online", value: "online" }, { label: "Needs attention", value: "attention" }]}
+        <DataTable label="Cameras" filters={[{ label: "Online", value: "online" }, { label: "Needs attention", value: "attention" }]}
           columns={[{ header: "Camera" }, { header: "Area" }, { header: "Status" }, { header: "Recording", hideOnMobile: true }, { header: "Last seen", hideOnMobile: true }]}
-          rows={cams.map((c) => ({
-            key: c.id,
-            href: `/sites/${siteId}/cameras/${c.id}`,
-            filter: c.status === "online" ? "online" : "attention",
+          rows={cameras.map((c) => ({
+            key: c.id, href: `/sites/${siteId}/cameras/${c.id}`, filter: c.status === "online" ? "online" : "attention", lead: <Thumb src={c.image} alt="" w={80} />,
             cells: [
-              <span key="n" className="flex items-center gap-3">
-                <Thumb src={c.image} alt="" />
-                <span><span className="block font-medium text-ink">{c.name}</span><span className="block font-mono text-2xs text-muted">{c.sourceRef}</span></span>
-              </span>,
-              areaName(c.areaId),
-              <StatusBadge key="s" status={c.status} />,
-              c.recordingMode === "incident_only" ? "Around incidents" : humanize(c.recordingMode),
-              <span key="l" className="text-muted">{ago(c.lastSeenAt)}</span>,
+              <span key="n"><span className="block font-medium">{c.name}</span>{c.sourceRef && <span className="block font-mono text-2xs font-normal text-muted">{c.sourceRef}</span>}</span>,
+              areas.find((a) => a.id === c.areaId)?.name ?? "–", <StatusBadge key="s" status={c.status} />, recordingLabel(c.recordingMode), <span key="l" className="text-muted">{ago(c.lastSeenAt)}</span>,
             ],
           }))}
-        />
+          empty={<EmptyState title={cameras.length ? "None here" : "No cameras yet"} body={cameras.length ? "Pick another filter above." : "First add the device that reads your cameras, then add each camera."} />} />
       </Panel>
     </>
   );

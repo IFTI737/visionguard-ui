@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MessageSquare, Phone, Smartphone, Send } from "lucide-react";
-import { getAlert, listAlerts } from "@/lib/api";
+import { allIds, getAlert } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel, KeyValue } from "@/components/ui/Panel";
 import { SeverityBadge, StatusBadge } from "@/components/ui/Badge";
 import { RequirePermission, Can } from "@/components/ui/Can";
-import { DemoAction } from "@/components/ui/Actions";
+import { ActionButton } from "@/components/ui/Actions";
+import { acknowledgeAlert, cancelAlert } from "@/resources/alert/service/alert.actions";
 
 export const metadata: Metadata = { title: "Alert" };
 
 export async function generateStaticParams({ params }: { params: { siteId: string } }) {
-  const { items } = await listAlerts(params.siteId);
-  return items.map((a) => ({ id: a.id }));
+  return allIds.alerts.filter((a) => a.siteId === params.siteId).map(({ id }) => ({ id }));
 }
 
 const CHANNEL = {
@@ -22,6 +22,8 @@ const CHANNEL = {
   telegram: { label: "Telegram", icon: Send },
   call: { label: "Phone call", icon: Phone },
 } as const;
+
+const VIA = { app: "in the app", telegram: "on Telegram", webpush: "from a notification", call: "on the phone" };
 
 export default async function AlertPage({ params }: PageProps<"/sites/[siteId]/alerts/[id]">) {
   const { siteId, id } = await params;
@@ -33,16 +35,18 @@ export default async function AlertPage({ params }: PageProps<"/sites/[siteId]/a
       <PageHeader
         back={{ href: `${base}/alerts`, label: "Alerts" }}
         title={a.title}
-        meta={<><StatusBadge status={a.status} /><SeverityBadge severity={a.severity} /></>}
+        meta={<><StatusBadge status={`alert_${a.status}`} /><SeverityBadge severity={a.severity} /></>}
         actions={a.status === "active" && (
           <>
-            <DemoAction variant="primary" label="I've seen it" done="Acknowledged. The phone call step is cancelled." />
-            <Can perm="alerts.send"><DemoAction variant="ghost" label="Cancel alert" done="Alert cancelled." /></Can>
+            <ActionButton variant="primary" label="I’m checking" done="Done. Nobody will be called." action={acknowledgeAlert.bind(null, siteId, id)} />
+            <Can perm="alerts.send"><ActionButton variant="ghost" label="Cancel alert" done="Alert cancelled." action={cancelAlert.bind(null, siteId, id)}
+              confirm={{ title: "Cancel this alert?", body: "People who have not seen it yet will not be told.", button: "Cancel alert" }} /></Can>
           </>
         )}
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <Panel title="Who was told, and how" flush>
+          {a.deliveries.length === 0 && <p className="px-5 py-5 text-sm text-muted">No message has gone out yet.</p>}
           <ol className="divide-y divide-line">
             {a.deliveries.map((d, i) => {
               const c = CHANNEL[d.channel];
@@ -51,10 +55,10 @@ export default async function AlertPage({ params }: PageProps<"/sites/[siteId]/a
                 <li key={i} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
                   <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-pale text-ink-2"><Icon className="size-4" aria-hidden /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-ink">{c.label} → {d.to}</span>
-                    <span className="block text-2xs text-muted">{dateTime(d.at)}</span>
+                    <span className="block text-sm font-medium text-ink">{d.to}</span>
+                    <span className="block text-2xs text-muted">{c.label}, {dateTime(d.at)}</span>
                   </span>
-                  <span className="text-sm text-ink-2">{d.result}</span>
+                  <span className="max-w-[45%] text-right text-sm text-ink-2">{d.result}</span>
                 </li>
               );
             })}
@@ -63,10 +67,10 @@ export default async function AlertPage({ params }: PageProps<"/sites/[siteId]/a
         <Panel title="Details">
           <KeyValue rows={[
             ["Message", a.body],
-            ["Risk score", a.riskScore || "—"],
+            ["Risk score", a.riskScore ? `${a.riskScore} of 100` : "None, a person sent it"],
             ["Sent", dateTime(a.createdAt)],
-            ["Current step", a.currentStep === 1 ? "1 · App, browser and Telegram" : "2 · Phone call list"],
-            ["Seen by", a.acknowledgedBy ?? "Nobody yet"],
+            ["Step reached", a.currentStep || "Not started"],
+            ["Answered by", a.acknowledgedBy ? `${a.acknowledgedBy}${a.acknowledgedVia ? `, ${VIA[a.acknowledgedVia]}` : ""}` : "Nobody yet"],
           ]} />
         </Panel>
       </div>

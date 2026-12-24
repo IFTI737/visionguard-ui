@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getPacks, getPlans } from "@/lib/api";
 import { money } from "@/lib/format";
 import { HeroFlight } from "@/components/marketing/HeroFlight";
 import { ZoneClock } from "@/components/marketing/ZoneClock";
 import { Escalation } from "@/components/marketing/Escalation";
+import { packs } from "@/lib/api/mock"; // the backend gives packs only after login
+import { Catalog } from "@/components/marketing/Catalog";
 import { PlanTable } from "@/components/marketing/PlanTable";
 import { buttonClass } from "@/components/ui/Button";
-import { VideoWell, WALKWAY_BOXES } from "@/components/ui/VideoWell";
+import { VideoWell } from "@/components/ui/VideoWell";
+import { WALKWAY_BOXES } from "@/lib/walkway";
 
 export const metadata: Metadata = {
   title: { absolute: "VisionGuard: your CCTV, watched" },
@@ -30,11 +32,10 @@ const SOURCES = [
 
 const WALKWAY_ZONE: [number, number][] = [[0.55, 0.32], [0.82, 0.3], [0.9, 0.98], [0.6, 0.98]];
 
-export default async function HomePage() {
-  const [plans, packs] = await Promise.all([getPlans(), getPacks()]);
+export default function HomePage() {
   return (
     <>
-      <HeroFlight priceFrom={money(plans[0].priceMinor)} />
+      <HeroFlight priceFrom={money(49_900)} />
 
       {/* Rules: a working example instead of a feature list */}
       <section id="how" className="scroll-mt-16 border-t border-line">
@@ -147,7 +148,7 @@ export default async function HomePage() {
             <h2 className="type-display text-[clamp(2.25rem,4.4vw,3.6rem)] leading-[1.02] text-ink">Priced per site, in taka</h2>
             <Link href="/pricing" className="text-[0.9375rem] font-medium text-brand-dark underline-offset-4 hover:underline">Compare plans in detail</Link>
           </div>
-          <PlanTable plans={plans} />
+          <Catalog>{(plans) => <PlanTable plans={plans} />}</Catalog>
         </div>
       </section>
 

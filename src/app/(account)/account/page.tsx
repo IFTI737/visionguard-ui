@@ -10,7 +10,7 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader title="Profile" description="How other people on your sites see you." />
-      <ProfileForm me={{ name: me.name, email: me.email, phone: me.phone }} />
+      <ProfileForm me={{ name: me.name, email: me.email }} />
     </>
   );
 }

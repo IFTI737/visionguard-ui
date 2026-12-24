@@ -4,7 +4,7 @@ import { clock, dateTime } from "@/lib/format";
 import { Logo } from "@/components/shell/Logo";
 import { SeverityBadge, StatusBadge } from "@/components/ui/Badge";
 import { KeyValue } from "@/components/ui/Panel";
-import { VideoWell, WALKWAY_BOXES } from "@/components/ui/VideoWell";
+import { VideoWell } from "@/components/ui/VideoWell";
 
 export const metadata: Metadata = { title: "Shared incident", robots: { index: false } };
 
@@ -26,15 +26,15 @@ export default async function SharedIncidentPage({ params }: PageProps<"/share/i
           </div>
         ) : (
           <>
-            <p className="text-sm text-muted">Shared from a VisionGuard site · read only</p>
+            <p className="text-sm text-muted">Shared with you from a VisionGuard site</p>
             <h1 className="type-heading mt-1 text-2xl text-ink">{inc.title}</h1>
             <div className="mt-3 flex gap-2"><StatusBadge status={inc.status} /><SeverityBadge severity={inc.severity} /></div>
-            <div className="mt-6">
+            {inc.snapshot && <div className="mt-6">
               <VideoWell src={inc.snapshot} alt={`Snapshot of ${inc.title}`} name="Snapshot" time={clock(inc.startedAt)} live={false} label="SNAPSHOT"
-                boxes={inc.snapshot.includes("person") ? WALKWAY_BOXES : []} priority />
-            </div>
+                boxes={inc.boxes} priority />
+            </div>}
             <div className="mt-6 rounded-panel border border-line bg-paper p-5">
-              <KeyValue rows={[["Started", dateTime(inc.startedAt)], ["Risk score", `${inc.riskScore} of 100`], ["Why", inc.reasons.map((r) => r.text).join("; ")]]} />
+              <KeyValue rows={[["Started", dateTime(inc.startedAt)], ["Risk score", `${inc.riskScore} of 100`], ...(inc.reasons.length ? [["Why", inc.reasons.map((r) => r.text).join("; ")] as [string, string]] : [])]} />
             </div>
           </>
         )}

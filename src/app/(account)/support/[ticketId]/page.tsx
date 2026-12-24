@@ -20,7 +20,7 @@ export default async function TicketPage({ params }: PageProps<"/support/[ticket
     <div className="max-w-3xl">
       <PageHeader back={{ href: "/support", label: "Support" }} title={t.subject}
         meta={<><StatusBadge status={t.status} /><Badge>{humanize(t.category)}</Badge></>} />
-      <TicketThread initial={t.messages.map((m) => ({ author: m.author, staff: m.staff, body: m.body, when: ago(m.at) }))} />
+      <TicketThread ticketId={ticketId} closed={t.status === "closed"} initial={t.messages.map((m) => ({ author: m.author, staff: m.staff, body: m.body, when: ago(m.at) }))} />
     </div>
   );
 }

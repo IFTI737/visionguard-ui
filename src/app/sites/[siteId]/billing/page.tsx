@@ -5,7 +5,7 @@ import { dateOnly, money } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Panel, KeyValue } from "@/components/ui/Panel";
 import { StatusBadge } from "@/components/ui/Badge";
-import { RequirePermission } from "@/components/ui/Can";
+import { Forbidden, RequirePermission } from "@/components/ui/Can";
 import { LinkButton } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Billing" };
@@ -23,21 +23,21 @@ function Usage({ label, used, limit }: { label: string; used: number; limit: num
 export default async function BillingPage({ params }: PageProps<"/sites/[siteId]/billing">) {
   const { siteId } = await params;
   const [b, invoices] = await Promise.all([getBilling(siteId), listInvoices(siteId)]);
-  if (!b) return null;
+  if (!b) return <Forbidden backHref={`/sites/${siteId}`} />;
   const base = `/sites/${siteId}/billing`;
-  const monthly = b.plan.priceMinor + b.packs.reduce((s, p) => s + p.pack.priceMinor, 0);
+  const monthly = b.plan.priceMinor + b.packs.reduce((sum, p) => sum + p.priceMinor, 0);
   const due = invoices.find((i) => i.status === "open");
   return (
     <RequirePermission perm="billing.manage" backHref={`/sites/${siteId}`}>
       <PageHeader title="Billing" actions={<LinkButton href={`${base}/plan`} variant="secondary">Change plan or packs</LinkButton>} />
       {due && (
-        <div className="mb-6 flex flex-col gap-3 rounded-panel border border-warn-fill/40 bg-warn-tint px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 rounded-panel bg-warn-tint px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-ink">Invoice {due.number} for {money(due.totalMinor)} is due on {dateOnly(due.dueAt)}.</p>
           <LinkButton size="sm" href={`${base}/invoices/${due.id}`}>Pay now</LinkButton>
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Panel title={`${b.plan.name} plan`} description={`${money(monthly)} a month · renews ${dateOnly(b.currentPeriodEnd)}`}>
+        <Panel title={`${b.plan.name} plan`} description={b.status === "trialing" ? `Free until ${dateOnly(b.currentPeriodEnd)}, then ${money(monthly)} a month.` : `${money(monthly)} a month. ${b.endsAtPeriodEnd ? "Ends" : "Renews"} on ${dateOnly(b.currentPeriodEnd)}.`}>
           <div className="flex flex-col gap-4">
             <Usage label="Cameras" used={b.usage.cameras} limit={b.plan.cameraLimit} />
             <Usage label="Members" used={b.usage.members} limit={b.plan.memberLimit} />
@@ -45,15 +45,15 @@ export default async function BillingPage({ params }: PageProps<"/sites/[siteId]
           <div className="mt-5 border-t border-line pt-4">
             <KeyValue rows={[
               ["Recordings kept", `${b.plan.retentionDays} days`],
-              ["Pack slots", `${b.packs.filter((p) => !p.pack.isDefault).length} of ${b.plan.packSlots} used`],
+              ["Pack slots", `${b.packs.filter((p) => !p.isDefault).length} of ${b.plan.packSlots} used`],
               ["Status", <StatusBadge key="s" status={b.status} />],
             ]} />
           </div>
         </Panel>
         <Panel title="Packs" description="Packs add rule templates for your kind of site." flush>
           <ul className="divide-y divide-line">
-            {b.packs.map(({ itemId, pack }) => (
-              <li key={itemId} className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
+            {b.packs.map((pack) => (
+              <li key={pack.itemId} className="flex items-start justify-between gap-4 px-4 py-3 sm:px-5">
                 <span><span className="block font-medium text-ink">{pack.name}</span><span className="block text-sm text-muted">{pack.description}</span></span>
                 <span className="text-sm tabular-nums text-ink">{pack.priceMinor ? money(pack.priceMinor) : "Included"}</span>
               </li>

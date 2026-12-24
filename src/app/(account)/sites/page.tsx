@@ -4,7 +4,9 @@ import { getMySites, listCameras, listIncidents } from "@/lib/api";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusBadge } from "@/components/ui/Badge";
 import { LinkButton } from "@/components/ui/Button";
+import { EmptyState, Panel } from "@/components/ui/Panel";
 import { VideoWell } from "@/components/ui/VideoWell";
+import { feed } from "@/lib/feed";
 
 export const metadata: Metadata = { title: "Your sites" };
 
@@ -18,15 +20,16 @@ export default async function SitesPage() {
     <>
       <PageHeader title="Your sites" description="Pick a place to open. Each site has its own cameras, team and plan."
         actions={<LinkButton href="/onboarding">Add a site</LinkButton>} />
+      {rows.length === 0 && <Panel flush><EmptyState title="Add your first site" body="A site is one place you want to watch: your house, a farm, a shop." action={<LinkButton href="/onboarding">Add a site</LinkButton>} /></Panel>}
       <ul className="grid gap-5 md:grid-cols-2">
         {rows.map(({ site, cams, open }) => (
           <li key={site.id}>
             <Link href={`/sites/${site.id}`} className="group block overflow-hidden rounded-panel border border-line bg-paper hover:border-line-strong">
-              <VideoWell src={cams[0].image} alt="" name={cams[0].name} live={cams[0].status === "online"} sizes="(min-width: 768px) 50vw, 100vw" compact />
+              <VideoWell {...(cams[0] ? feed(cams.find((c) => c.image) ?? cams[0]) : { src: null, alt: "", name: "No cameras yet", live: false, label: " " })} boxes={[]} sizes="(min-width: 768px) 50vw, 100vw" compact />
               <div className="flex items-start justify-between gap-3 p-4">
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink group-hover:text-brand">{site.name}</span>
-                  <span className="block text-sm text-muted">{cams.length} cameras · {open ? `${open} open incident${open > 1 ? "s" : ""}` : "nothing open"}</span>
+                  <span className="block text-sm text-muted">{cams.length} camera{cams.length === 1 ? "" : "s"}, {open ? `${open} open incident${open > 1 ? "s" : ""}` : "nothing open"}</span>
                 </span>
                 <StatusBadge status={site.mode} />
               </div>
