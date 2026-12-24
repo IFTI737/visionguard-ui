@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useId, useState } from "react";
-import { WALKWAY_BOXES } from "@/components/ui/VideoWell";
+import { WALKWAY_BOXES } from "@/lib/walkway";
 
 const ZONE: [number, number][] = [[0.55, 0.32], [0.82, 0.3], [0.9, 0.98], [0.6, 0.98]];
 /** The rule in this demo: "Walkway after dark", 6 pm to 6 am. */

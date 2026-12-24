@@ -1,7 +1,7 @@
 import {
   Activity, AlarmClock, Bell, BarChart3, Building2, Camera, Cpu, CreditCard, FileDown, Film, Gauge, HeartPulse,
   Inbox, KeyRound, LayoutGrid, LifeBuoy, ListChecks, MapPinned, MessagesSquare, MonitorPlay, Phone, ScrollText,
-  Search, Settings, ShieldAlert, ThumbsUp, UserCircle, Users, Waypoints, Wallet, BellRing,
+  Settings, ShieldAlert, ThumbsUp, UserCircle, Users, Waypoints, Wallet, BellRing,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Permission } from "@/lib/permissions";
@@ -13,6 +13,8 @@ export interface NavItem {
   perm?: Permission;
   adminOnly?: boolean;
   exact?: boolean;
+  /** Shows a number that needs attention, filled in by AppFrame. */
+  count?: "incidents" | "alerts";
 }
 export interface NavGroup {
   label: string;
@@ -27,8 +29,8 @@ export function siteNav(siteId: string): NavGroup[] {
       items: [
         { label: "Overview", href: s, icon: LayoutGrid, exact: true },
         { label: "Live view", href: `${s}/live`, icon: MonitorPlay, perm: "live.view" },
-        { label: "Incidents", href: `${s}/incidents`, icon: ShieldAlert, perm: "incidents.view" },
-        { label: "Alerts", href: `${s}/alerts`, icon: Bell, perm: "alerts.receive" },
+        { label: "Incidents", href: `${s}/incidents`, icon: ShieldAlert, perm: "incidents.view", count: "incidents" },
+        { label: "Alerts", href: `${s}/alerts`, icon: Bell, perm: "alerts.receive", count: "alerts" },
         { label: "Recordings", href: `${s}/recordings`, icon: Film, perm: "recordings.view" },
       ],
     },
@@ -42,11 +44,10 @@ export function siteNav(siteId: string): NavGroup[] {
       ],
     },
     {
-      label: "Insights",
+      label: "Records",
       items: [
         { label: "Reports", href: `${s}/reports`, icon: BarChart3, perm: "reports.view" },
         { label: "Exports", href: `${s}/exports`, icon: FileDown, perm: "reports.view" },
-        { label: "Search", href: `${s}/search`, icon: Search },
       ],
     },
     {
@@ -63,7 +64,7 @@ export function siteNav(siteId: string): NavGroup[] {
       items: [
         { label: "Billing", href: `${s}/billing`, icon: CreditCard, perm: "billing.manage" },
         { label: "Site settings", href: `${s}/settings`, icon: Settings, perm: "site.manage" },
-        { label: "My membership", href: `${s}/me`, icon: BellRing },
+        { label: "My alerts", href: `${s}/me`, icon: BellRing },
       ],
     },
   ];
@@ -74,8 +75,8 @@ export function siteTabs(siteId: string): NavItem[] {
   return [
     { label: "Overview", href: s, icon: LayoutGrid, exact: true },
     { label: "Live", href: `${s}/live`, icon: MonitorPlay, perm: "live.view" },
-    { label: "Incidents", href: `${s}/incidents`, icon: ShieldAlert, perm: "incidents.view" },
-    { label: "Alerts", href: `${s}/alerts`, icon: Bell, perm: "alerts.receive" },
+    { label: "Incidents", href: `${s}/incidents`, icon: ShieldAlert, perm: "incidents.view", count: "incidents" },
+    { label: "Alerts", href: `${s}/alerts`, icon: Bell, perm: "alerts.receive", count: "alerts" },
   ];
 }
 

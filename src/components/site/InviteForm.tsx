@@ -5,7 +5,9 @@ import { useState } from "react";
 import { Field, Input, Checkbox } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
-import { toast } from "@/components/ui/Toast";
+import { LoaderCircle } from "lucide-react";
+import { FormError, useAction } from "@/components/ui/Actions";
+import { inviteMember } from "@/resources/site/service/site.actions";
 import { ROLE_PRESETS, type SiteRole } from "@/lib/permissions";
 
 const ROLES: { role: Exclude<SiteRole, "owner">; label: string; body: string }[] = [
@@ -16,14 +18,18 @@ const ROLES: { role: Exclude<SiteRole, "owner">; label: string; body: string }[]
 
 export function InviteForm({ siteId, areas }: { siteId: string; areas: { id: string; name: string }[] }) {
   const router = useRouter();
+  const { pending, error, run, dialog } = useAction("Invitation sent.");
   const [role, setRole] = useState<Exclude<SiteRole, "owner">>("guard");
   return (
     <form className="flex max-w-3xl flex-col gap-6"
-      onSubmit={(e) => { e.preventDefault(); toast("Invite sent to tanvir@demo.com."); router.push(`/sites/${siteId}/members`); }}>
+      onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.currentTarget); run(() => inviteMember(siteId, form)); }}>
+      {error && <FormError>{error}</FormError>}
+      <input type="hidden" name="areaCount" value={areas.length} />
       <Panel title="Who">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Email" htmlFor="ie"><Input id="ie" type="email" defaultValue="tanvir@demo.com" required /></Field>
-          <Field label="Mobile number" htmlFor="ip" hint="Used if they join the call list."><Input id="ip" type="tel" defaultValue="+880 1311-121212" /></Field>
+          <div className="sm:col-span-2"><Field label="Name" htmlFor="in"><Input id="in" name="displayName" placeholder="Tanvir Hasan" required minLength={2} maxLength={80} /></Field></div>
+          <Field label="Email" htmlFor="ie" hint="The email of their VisionGuard account."><Input id="ie" name="email" type="email" required /></Field>
+          <Field label="Mobile number (optional)" htmlFor="ip" hint="Needed if they should get phone calls."><Input id="ip" name="phone" type="tel" placeholder="01711 000111" /></Field>
         </div>
       </Panel>
       <Panel title="Role">
@@ -41,10 +47,11 @@ export function InviteForm({ siteId, areas }: { siteId: string; areas: { id: str
       </Panel>
       <Panel title="Areas" description="Leave all ticked to give access to every area.">
         <div className="grid gap-x-6 sm:grid-cols-2">
-          {areas.map((a) => <Checkbox key={a.id} label={a.name} defaultChecked />)}
+          {areas.map((a) => <Checkbox key={a.id} name="areaIds" value={a.id} label={a.name} defaultChecked />)}
         </div>
       </Panel>
-      <div className="flex gap-2"><Button type="submit">Send invite</Button><Button variant="ghost" onClick={() => router.back()}>Cancel</Button></div>
+      <div className="flex gap-2"><Button type="submit" disabled={pending}>{pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}Send invitation</Button><Button variant="ghost" onClick={() => router.back()}>Cancel</Button></div>
+      {dialog}
     </form>
   );
 }

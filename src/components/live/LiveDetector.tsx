@@ -15,6 +15,7 @@ import { overlapFraction, pointInPolygon, pointerToPoint } from "@/lib/geometry"
 import { formatCode, newPairingCode, phonePageUrl } from "@/lib/pairing";
 import { stopPhoneLink, usePhoneLink, type LinkState } from "@/lib/phoneLink";
 import { playAlertSound, unlockAudio } from "@/lib/alertSound";
+import { isLive } from "@/lib/data-source";
 import { toast } from "@/components/ui/Toast";
 import type { PersonBox, Point } from "@/types";
 
@@ -125,7 +126,7 @@ export function LiveDetector() {
       lastAlert.current = now;
       setIncidents((list) => [{ id: now, at: new Date(now), snapshot: snapshot(), people: found.length }, ...list].slice(0, 6));
       playAlertSound("urgent");
-      toast("Person in the restricted zone. Karim and Nasrin were told in the app.");
+      toast(isLive ? "Person in the restricted zone. This is a test on your own device, so nobody was told." : "Person in the restricted zone. Karim and Nasrin were told in the app.");
     }
   }, [zone, source, snapshot]);
 

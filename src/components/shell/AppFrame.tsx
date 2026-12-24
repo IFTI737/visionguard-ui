@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Check, ChevronDown, ChevronsLeft, ChevronsRight, LogOut, Menu, X } from "lucide-react";
+import { Check, ChevronsUpDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { Logo, LogoMark } from "./Logo";
 import { Toaster } from "@/components/ui/Toast";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { accountNav, adminNav, siteNav, siteTabs, type NavGroup, type NavItem } from "./nav";
-import { PERSONAS, homeFor, useCan, usePersona, useSession, type DemoPersona } from "@/lib/session";
-import { useHydrated } from "@/lib/useHydrated";
+import { AutoRefresh } from "./AutoRefresh";
+import { QuickSearch } from "./QuickSearch";
+import { isLive } from "@/lib/data-source";
+import { ROLE_LABEL } from "@/lib/permissions";
+import { signOutOfBackend } from "@/resources/auth/service/auth.service";
+import { PERSONAS, homeFor, useCan, useSession, useViewer, useViewerReady, type DemoPersona } from "@/lib/session";
 
 type Kind = "site" | "account" | "admin";
-interface SiteLite { id: string; name: string; mode: string }
+interface SiteLite { id: string; name: string }
+/** What the header and the menu say about this site. */
+export interface SiteState { paused: boolean; camerasOnline: number; camerasTotal: number; openIncidents: number; waitingAlerts: number }
 
 function isActive(pathname: string, item: NavItem) {
   return item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -26,18 +32,19 @@ function activeHref(pathname: string, groups: NavGroup[]) {
 }
 
 export function AppFrame({
-  kind, siteId, sites = [], children,
+  kind, siteId, sites = [], state, children,
 }: {
   kind: Kind;
   siteId?: string;
   sites?: SiteLite[];
+  state?: SiteState;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const hydrated = useHydrated();
+  const ready = useViewerReady();
   const signedIn = useSession((s) => s.signedIn);
-  const persona = usePersona();
+  const viewer = useViewer();
   const can = useCan();
   // The drawer remembers the page it was opened on, so it closes by itself after navigating.
   const [drawerPath, setDrawerPath] = useState<string | null>(null);
@@ -45,130 +52,128 @@ export function AppFrame({
   const setDrawer = (open: boolean) => setDrawerPath(open ? pathname : null);
   const [rail, setRail] = useState(false);
 
-  // Dummy auth: anyone who has not clicked "Log in" goes to the login page.
+  // Demo only. With the backend, src/proxy.ts checks the login before the page is even made.
   useEffect(() => {
-    if (hydrated && !signedIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [hydrated, signedIn, router, pathname]);
+    if (!isLive && ready && !signedIn) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+  }, [ready, signedIn, router, pathname]);
 
   const rawGroups = kind === "site" ? siteNav(siteId!) : kind === "admin" ? adminNav : accountNav;
   const groups = rawGroups
     .map((g) => ({
       ...g,
       items: g.items.filter((i) => {
-        if (!hydrated) return true;
-        if (i.adminOnly && persona.platformRole !== "admin") return false;
+        if (!ready) return true;
+        if (i.adminOnly && viewer.platformRole !== "admin") return false;
         return !i.perm || can(i.perm);
       }),
     }))
     .filter((g) => g.items.length > 0);
   const current = activeHref(pathname, groups);
 
-  const staffOnly = kind === "admin" && hydrated && persona.platformRole === "customer";
+  const staffOnly = kind === "admin" && ready && viewer.platformRole === "customer";
+
+  const counts = { incidents: state?.openIncidents ?? 0, alerts: state?.waitingAlerts ?? 0 };
 
   return (
     <div className="vg-app min-h-dvh bg-pale text-ink">
-      {/* Sidebar: full on desktop, icon rail on tablet, hidden on phones (drawer instead). */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-paper md:flex ${rail ? "w-16" : "w-16 lg:w-60"}`}
-      >
-        <div className={`flex h-14 shrink-0 items-center border-b border-line ${rail ? "justify-center" : "justify-center px-4 lg:justify-start"}`}>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-ctl focus:bg-action focus:px-4 focus:py-2 focus:text-on-action">Skip to the page</a>
+      {/* The menu sits on the same ground as the page: full on desktop, icons on tablet, a drawer on phones. */}
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col md:flex ${rail ? "w-16" : "w-16 lg:w-60"}`}>
+        <div className={`flex h-16 shrink-0 items-center ${rail ? "justify-center" : "justify-center px-5 lg:justify-start"}`}>
           <span className={rail ? "" : "lg:hidden"}><Link href="/" aria-label="VisionGuard home"><LogoMark /></Link></span>
           {!rail && <span className="hidden lg:inline"><Logo /></span>}
         </div>
-        {kind === "site" && !rail && (
-          <div className="hidden border-b border-line p-3 lg:block">
-            <SiteSwitcher siteId={siteId!} sites={sites} />
-          </div>
-        )}
-        <SideNav groups={groups} current={current} compact={rail} />
-        <button
-          type="button"
-          onClick={() => setRail((r) => !r)}
-          className="hidden h-11 items-center gap-2 border-t border-line px-5 text-sm text-muted hover:text-ink lg:flex"
-          aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {rail ? <ChevronsRight className="size-4" /> : <><ChevronsLeft className="size-4" /> Collapse</>}
+        {kind === "site" && !rail && <div className="hidden px-3 pb-2 lg:block"><SiteSwitcher siteId={siteId!} sites={sites} /></div>}
+        <SideNav groups={groups} current={current} compact={rail} counts={counts} />
+        <button type="button" onClick={() => setRail((r) => !r)} aria-label={rail ? "Show menu names" : "Show icons only"}
+          className="hidden h-12 items-center px-6 text-muted hover:text-ink lg:flex">
+          {rail ? <PanelLeftOpen className="size-[18px]" /> : <PanelLeftClose className="size-[18px]" />}
         </button>
       </aside>
 
       {/* Phone drawer */}
       {drawer && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-night/50" onClick={() => setDrawer(false)} />
+          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-night/60" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col bg-paper">
-            <div className="flex h-14 items-center justify-between border-b border-line px-4">
+            <div className="flex h-16 items-center justify-between px-5">
               <Logo />
-              <button type="button" onClick={() => setDrawer(false)} aria-label="Close menu" className="grid size-10 place-items-center rounded-ctl hover:bg-pale">
-                <X className="size-5" />
-              </button>
+              <button type="button" onClick={() => setDrawer(false)} aria-label="Close menu" className="grid size-10 place-items-center rounded-ctl hover:bg-pale"><X className="size-5" /></button>
             </div>
-            {kind === "site" && <div className="border-b border-line p-3"><SiteSwitcher siteId={siteId!} sites={sites} /></div>}
-            <SideNav groups={groups} current={current} compact={false} />
+            {kind === "site" && <div className="px-3 pb-2"><SiteSwitcher siteId={siteId!} sites={sites} /></div>}
+            <SideNav groups={groups} current={current} compact={false} counts={counts} />
           </div>
         </div>
       )}
 
       <div className={`flex min-h-dvh flex-col ${rail ? "md:pl-16" : "md:pl-16 lg:pl-60"}`}>
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-line bg-paper/95 px-3 backdrop-blur sm:px-5">
-          <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu"
-            className="grid size-10 place-items-center rounded-ctl hover:bg-pale md:hidden">
-            <Menu className="size-5" />
-          </button>
-          <div className="md:hidden"><LogoMark /></div>
-          {kind === "site" && (
-            <div className="hidden min-w-0 md:block lg:hidden"><SiteSwitcher siteId={siteId!} sites={sites} inline /></div>
-          )}
-          {kind === "admin" && <span className="hidden text-sm font-medium text-ink-2 md:inline">Staff console</span>}
-          {kind === "account" && <span className="hidden text-sm font-medium text-ink-2 md:inline">Your account</span>}
-          <div className="ml-auto flex items-center gap-1">
-            {kind === "site" && hydrated && can("alerts.receive") && (
-              <Link href={`/sites/${siteId}/alerts`} aria-label="Alerts, 2 active"
-                className="relative grid size-10 place-items-center rounded-ctl text-ink-2 hover:bg-pale">
-                <Bell className="size-5" />
-                <span className="absolute top-1.5 right-1.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-4 text-on-action">2</span>
-              </Link>
-            )}
-            <ThemeToggle />
-            <UserMenu />
+        <header className="sticky top-0 z-20 bg-pale/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
+            <button type="button" onClick={() => setDrawer(true)} aria-label="Open menu" className="grid size-10 place-items-center rounded-ctl hover:bg-paper md:hidden"><Menu className="size-5" /></button>
+            {kind === "site" && <div className="hidden min-w-0 md:block lg:hidden"><SiteSwitcher siteId={siteId!} sites={sites} inline /></div>}
+            {state && <Watching state={state} href={`/sites/${siteId}/cameras`} />}
+            {kind === "admin" && <span className="text-sm font-medium text-ink-2">Staff console</span>}
+            <div className="ml-auto flex items-center gap-1">
+              <QuickSearch groups={groups} searchHref={kind === "site" ? `/sites/${siteId}/search` : undefined} />
+              <ThemeToggle />
+              <UserMenu siteId={siteId} />
+            </div>
           </div>
         </header>
 
-        <main className="flex-1 pb-20 md:pb-0">
-          <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main id="content" className="flex-1 pb-20 md:pb-0">
+          <div className="mx-auto w-full max-w-7xl px-4 pt-4 pb-10 sm:px-6 lg:px-8">
             {staffOnly ? <StaffOnly /> : children}
           </div>
         </main>
       </div>
 
-      {kind === "site" && <BottomTabs siteId={siteId!} pathname={pathname} />}
+      {kind === "site" && <BottomTabs siteId={siteId!} pathname={pathname} counts={counts} />}
+      <AutoRefresh />
       <Toaster />
     </div>
   );
 }
 
-function SideNav({ groups, current, compact }: { groups: NavGroup[]; current: string; compact: boolean }) {
+/** The one thing people check first: is it on, and can it see? */
+function Watching({ state, href }: { state: SiteState; href: string }) {
+  const blind = state.camerasTotal - state.camerasOnline;
+  const [dot, text] = state.paused ? ["bg-warn-fill", "Paused, no alerts"] : state.camerasTotal === 0 ? ["bg-line-strong", "No cameras yet"] : blind ? ["bg-warn-fill", `${blind} camera${blind > 1 ? "s" : ""} can’t see`] : ["bg-success", "Watching"];
   return (
-    <nav aria-label="Main" className="flex-1 overflow-y-auto px-2 py-3">
+    <Link href={href} className="flex h-9 min-w-0 items-center gap-2 rounded-ctl px-2 text-sm text-ink-2 hover:bg-paper hover:text-ink">
+      <span aria-hidden className={`size-2 shrink-0 rounded-full ${dot}`} />
+      <span className="truncate">{text}</span>
+      {state.camerasTotal > 0 && <span className="hidden text-muted sm:inline">{state.camerasOnline} of {state.camerasTotal} cameras</span>}
+    </Link>
+  );
+}
+
+type Counts = Record<"incidents" | "alerts", number>;
+
+function SideNav({ groups, current, compact, counts }: { groups: NavGroup[]; current: string; compact: boolean; counts: Counts }) {
+  return (
+    <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 py-2 [scrollbar-width:thin]">
       {groups.map((g) => (
-        <div key={g.label} className="mb-4">
-          <p className={`mb-1 px-3 text-2xs font-medium text-muted ${compact ? "hidden" : "md:hidden lg:block"}`}>{g.label}</p>
-          <ul className="flex flex-col gap-0.5">
+        <div key={g.label} className="mb-3">
+          <p className={`mb-1 px-3 text-2xs text-muted ${compact ? "hidden" : "md:hidden lg:block"}`}>{g.label}</p>
+          <ul className="flex flex-col">
             {g.items.map((item) => {
               const active = item.href === current;
               const Icon = item.icon;
+              const count = item.count ? counts[item.count] : 0;
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    title={item.label}
-                    className={`relative flex h-10 items-center gap-3 rounded-ctl px-3 text-sm transition-colors ${
-                      active ? "bg-brand-tint font-medium text-brand-dark" : "text-ink-2 hover:bg-pale hover:text-ink"
-                    } ${compact ? "justify-center" : "md:justify-center lg:justify-start"}`}
-                  >
-                    {active && <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-brand" />}
-                    <Icon className="size-[1.125rem] shrink-0" aria-hidden />
-                    <span className={compact ? "sr-only" : "md:sr-only lg:not-sr-only"}>{item.label}</span>
+                  <Link href={item.href} aria-current={active ? "page" : undefined} title={compact ? item.label : undefined}
+                    className={`relative flex h-9 items-center lg:h-8 gap-3 rounded-ctl px-3 text-sm transition-colors ${
+                      active ? "bg-paper font-medium text-ink shadow-[0_0_0_1px_var(--color-line)]" : "text-ink-2 hover:text-ink"
+                    } ${compact ? "justify-center" : "md:justify-center lg:justify-start"}`}>
+                    <Icon className={`size-[1.125rem] shrink-0 ${active ? "text-brand" : "text-muted"}`} aria-hidden />
+                    <span className={compact ? "sr-only" : "flex-1 md:sr-only lg:not-sr-only lg:flex-1"}>{item.label}</span>
+                    {count > 0 && (
+                      <span className={compact ? "absolute top-1 right-1 size-2 rounded-full bg-danger" : "text-2xs font-semibold text-danger tabular-nums md:absolute md:top-1 md:right-1 lg:static"}>
+                        <span className={compact ? "sr-only" : ""}>{count}</span><span className="sr-only"> waiting</span>
+                      </span>
+                    )}
                   </Link>
                 </li>
               );
@@ -188,12 +193,9 @@ function SiteSwitcher({ siteId, sites, inline = false }: { siteId: string; sites
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className={`flex w-full items-center gap-2 rounded-ctl text-left hover:bg-pale ${inline ? "h-10 px-2" : "border border-line px-3 py-2"}`}>
-        <span className="min-w-0 flex-1">
-          {!inline && <span className="block text-2xs text-muted">Site</span>}
-          <span className="block truncate text-sm font-medium text-ink">{current?.name ?? "Choose a site"}</span>
-        </span>
-        <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
+        className={`flex w-full items-center gap-2 rounded-ctl text-left hover:bg-paper ${inline ? "h-9 px-2" : "h-10 px-3"}`}>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{current?.name ?? "Choose a site"}</span>
+        <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
       </button>
       {open && (
         <div className="absolute left-0 z-40 mt-1 w-72 max-w-[85vw] rounded-panel border border-line bg-paper p-1 shadow-lg shadow-night/10">
@@ -217,61 +219,64 @@ const PERSONA_LABEL: Record<DemoPersona, string> = {
   owner: "Site owner", manager: "Site manager", guard: "Guard", viewer: "Viewer", support: "Support staff", admin: "Platform admin",
 };
 
-function UserMenu() {
+function UserMenu({ siteId }: { siteId?: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
-  const hydrated = useHydrated();
-  const persona = usePersona();
+  const ready = useViewerReady();
+  const viewer = useViewer();
+  const persona = useSession((s) => s.persona);
   const setPersona = useSession((s) => s.setPersona);
   const signOut = useSession((s) => s.signOut);
   useOutside(ref, () => setOpen(false));
-  const initials = persona.name.split(" ").map((p) => p[0]).slice(0, 2).join("");
+  const initials = viewer.name.split(" ").map((p) => p[0]).slice(0, 2).join("");
+  const role = viewer.platformRole !== "customer" ? PERSONA_LABEL[viewer.platformRole] : siteId ? ROLE_LABEL[viewer.siteRole] : viewer.email;
 
+  async function logOut() {
+    if (!isLive) { signOut(); return router.push("/login"); }
+    await signOutOfBackend().catch(() => null);
+    window.location.assign("/login"); // a full load, so nothing of this person stays in memory
+  }
+
+  const row = "block w-full rounded-ctl px-3 py-2 text-left text-sm hover:bg-pale";
   return (
     <div ref={ref} className="relative">
-      <button type="button" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2 rounded-ctl pr-1.5 pl-1 hover:bg-pale">
-        <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-paper">{hydrated ? initials : ""}</span>
-        <span className="hidden text-left sm:block">
-          <span className="block text-sm leading-4 font-medium text-ink">{hydrated ? persona.name : " "}</span>
-          <span className="block text-2xs text-muted">{hydrated ? PERSONA_LABEL[persona.key] : " "}</span>
-        </span>
-        <ChevronDown className="hidden size-4 text-muted sm:block" aria-hidden />
+      <button type="button" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen((o) => !o)} className="grid size-10 place-items-center rounded-full">
+        <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-semibold text-paper">{ready ? initials : ""}</span>
       </button>
       {open && (
         <div className="absolute right-0 z-40 mt-1 w-64 rounded-panel border border-line bg-paper p-1 shadow-lg shadow-night/10">
-          <div className="px-3 pt-2 pb-1 text-2xs text-muted">Demo: view the app as</div>
-          {PERSONA_ORDER.map((p) => (
-            <button key={p} type="button"
-              onClick={() => { setPersona(p); setOpen(false); if (p === "support" || p === "admin") router.push(homeFor(p)); }}
-              className="flex w-full items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm hover:bg-pale">
-              <span className="flex-1">{PERSONA_LABEL[p]} <span className="text-muted">· {PERSONAS[p].name.split(" ")[0]}</span></span>
-              {persona.key === p && <Check className="size-4 text-brand" aria-label="Current" />}
-            </button>
-          ))}
-          <div className="my-1 border-t border-line" />
-          <Link href="/sites" onClick={() => setOpen(false)} className="block rounded-ctl px-3 py-2 text-sm hover:bg-pale">My sites</Link>
-          <Link href="/account" onClick={() => setOpen(false)} className="block rounded-ctl px-3 py-2 text-sm hover:bg-pale">Account settings</Link>
-          <Link href="/support" onClick={() => setOpen(false)} className="block rounded-ctl px-3 py-2 text-sm hover:bg-pale">Help and support</Link>
-          {(persona.platformRole !== "customer") && (
-            <Link href="/admin/tickets" onClick={() => setOpen(false)} className="block rounded-ctl px-3 py-2 text-sm hover:bg-pale">Staff console</Link>
+          <div className="px-3 py-2.5"><p className="text-sm font-semibold text-ink">{viewer.name}</p><p className="truncate text-2xs text-muted">{role}</p></div>
+          <div className="mb-1 border-t border-line" />
+          <Link href="/sites" onClick={() => setOpen(false)} className={row}>My sites</Link>
+          <Link href="/account" onClick={() => setOpen(false)} className={row}>Account settings</Link>
+          <Link href="/support" onClick={() => setOpen(false)} className={row}>Help and support</Link>
+          {viewer.platformRole !== "customer" && <Link href="/admin/tickets" onClick={() => setOpen(false)} className={row}>Staff console</Link>}
+          {!isLive && (
+            <>
+              <div className="my-1 border-t border-line" />
+              <p className="px-3 pt-2 pb-1 text-2xs text-muted">Demo: view the app as</p>
+              {PERSONA_ORDER.map((p) => (
+                <button key={p} type="button" className={`${row} flex items-center gap-2`}
+                  onClick={() => { setPersona(p); setOpen(false); if (p === "support" || p === "admin") router.push(homeFor(p)); }}>
+                  <span className="flex-1">{PERSONA_LABEL[p]} <span className="text-muted">{PERSONAS[p].name.split(" ")[0]}</span></span>
+                  {persona === p && <Check className="size-4 text-brand" aria-label="Current" />}
+                </button>
+              ))}
+            </>
           )}
           <div className="my-1 border-t border-line" />
-          <button type="button" onClick={() => { signOut(); router.push("/login"); }}
-            className="flex w-full items-center gap-2 rounded-ctl px-3 py-2 text-left text-sm text-danger hover:bg-danger-tint">
-            <LogOut className="size-4" aria-hidden /> Log out
-          </button>
+          <button type="button" onClick={logOut} className={`${row} flex items-center gap-2 text-danger hover:bg-danger-tint`}><LogOut className="size-4" aria-hidden /> Log out</button>
         </div>
       )}
     </div>
   );
 }
 
-function BottomTabs({ siteId, pathname }: { siteId: string; pathname: string }) {
+function BottomTabs({ siteId, pathname, counts }: { siteId: string; pathname: string; counts: Counts }) {
   const can = useCan();
-  const hydrated = useHydrated();
-  const tabs = siteTabs(siteId).filter((t) => !hydrated || !t.perm || can(t.perm));
+  const ready = useViewerReady();
+  const tabs = siteTabs(siteId).filter((t) => !ready || !t.perm || can(t.perm));
   return (
     <nav aria-label="Quick" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
@@ -281,7 +286,8 @@ function BottomTabs({ siteId, pathname }: { siteId: string; pathname: string }) 
           return (
             <li key={t.href}>
               <Link href={t.href} aria-current={active ? "page" : undefined}
-                className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "text-brand-dark" : "text-muted"}`}>
+                className={`relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] ${active ? "text-brand-dark" : "text-muted"}`}>
+                {t.count && counts[t.count] > 0 && <span className="absolute top-2 left-1/2 ml-2 size-2 rounded-full bg-danger" aria-hidden />}
                 <Icon className="size-5" aria-hidden />
                 {t.label}
               </Link>
@@ -298,7 +304,7 @@ function StaffOnly() {
     <div className="max-w-md py-16">
       <h1 className="type-heading text-xl text-ink">Staff only</h1>
       <p className="mt-2 text-sm text-muted">
-        The staff console is for VisionGuard support and admin accounts. Switch the demo role to Support staff or Platform admin from the account menu.
+        The staff console is for VisionGuard support and admin accounts.{!isLive && " Switch the demo role to Support staff or Platform admin from the account menu."}
       </p>
     </div>
   );

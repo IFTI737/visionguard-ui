@@ -5,7 +5,7 @@ import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { buttonClass } from "@/components/ui/Button";
-import { WALKWAY_BOXES } from "@/components/ui/VideoWell";
+import { WALKWAY_BOXES } from "@/lib/walkway";
 import { useTheme } from "@/components/theme/ThemeToggle";
 
 /** three.js loads only in the browser, after the page is usable. */

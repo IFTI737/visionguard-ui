@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field, Input } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { Panel } from "@/components/ui/Panel";
-import { toast } from "@/components/ui/Toast";
+import { LoaderCircle } from "lucide-react";
+import { FormError, useAction } from "@/components/ui/Actions";
+import { createSite } from "@/resources/site/service/site.actions";
 import { money } from "@/lib/format";
 
 const KINDS = [
@@ -18,24 +19,25 @@ const KINDS = [
 ];
 
 export function OnboardingForm({ plans }: { plans: { code: string; name: string; price: number; cameras: number }[] }) {
-  const router = useRouter();
+  const { pending, error, run } = useAction("Your site is ready. It is free for 14 days.");
   const [kind, setKind] = useState("home");
   const [plan, setPlan] = useState("standard");
   return (
     <form className="flex max-w-3xl flex-col gap-6"
-      onSubmit={(e) => { e.preventDefault(); toast("Site created with a 14-day free trial."); router.push("/sites/uttara-home"); }}>
+      onSubmit={(e) => { e.preventDefault(); const form = new FormData(e.currentTarget); run(() => createSite(form)); }}>
+      {error && <FormError>{error}</FormError>}
       <Panel title="The place">
         <div className="grid gap-4">
-          <Field label="Site name" htmlFor="on"><Input id="on" defaultValue="Rahim's House, Uttara" required /></Field>
-          <Field label="Address" htmlFor="oa"><Input id="oa" defaultValue="House 12, Road 7, Sector 4, Uttara, Dhaka" /></Field>
+          <Field label="Site name" htmlFor="on"><Input id="on" name="name" placeholder="Our house in Uttara" required minLength={2} maxLength={80} /></Field>
+          <Field label="Address" htmlFor="oa"><Input id="oa" name="address" autoComplete="street-address" placeholder="House 12, Road 7, Sector 4, Uttara, Dhaka" /></Field>
         </div>
       </Panel>
-      <Panel title="What kind of place is it?" description="We switch on the right rule pack for it.">
+      <Panel title="What kind of place is it?" description="You can add rules for farms, shops and building sites later.">
         <fieldset className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           <legend className="sr-only">Kind of site</legend>
           {KINDS.map((k) => (
             <label key={k.v} className={`cursor-pointer rounded-panel border px-3.5 py-3 ${kind === k.v ? "border-brand ring-1 ring-brand" : "border-line hover:border-line-strong"}`}>
-              <input type="radio" name="kind" className="sr-only" checked={kind === k.v} onChange={() => setKind(k.v)} />
+              <input type="radio" name="kind" value={k.v} className="sr-only" checked={kind === k.v} onChange={() => setKind(k.v)} />
               <span className="block text-sm font-medium text-ink">{k.l}</span>
               {k.b && <span className="block text-2xs text-muted">{k.b}</span>}
             </label>
@@ -47,14 +49,14 @@ export function OnboardingForm({ plans }: { plans: { code: string; name: string;
           <legend className="sr-only">Plan</legend>
           {plans.map((p) => (
             <label key={p.code} className={`cursor-pointer rounded-panel border px-3.5 py-3 ${plan === p.code ? "border-brand ring-1 ring-brand" : "border-line hover:border-line-strong"}`}>
-              <input type="radio" name="plan" className="sr-only" checked={plan === p.code} onChange={() => setPlan(p.code)} />
-              <span className="block text-sm font-medium text-ink">{p.name} · {money(p.price)}/mo</span>
-              <span className="block text-2xs text-muted">Up to {p.cameras} cameras</span>
+              <input type="radio" name="plan" value={p.code} className="sr-only" checked={plan === p.code} onChange={() => setPlan(p.code)} />
+              <span className="block text-sm font-medium text-ink">{p.name}</span>
+              <span className="block text-2xs text-muted">{money(p.price)} a month, {p.cameras} cameras</span>
             </label>
           ))}
         </fieldset>
       </Panel>
-      <div><Button type="submit" size="lg">Create site</Button></div>
+      <div><Button type="submit" size="lg" disabled={pending}>{pending && <LoaderCircle className="size-4 animate-spin" aria-hidden />}Create site</Button></div>
     </form>
   );
 }

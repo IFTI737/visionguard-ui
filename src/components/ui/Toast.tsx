@@ -1,20 +1,23 @@
 "use client";
 
 import { create } from "zustand";
-import { Check, X } from "lucide-react";
+import { Check, CircleAlert, X } from "lucide-react";
 
-interface Toast { id: number; text: string }
-const useToasts = create<{ toasts: Toast[]; push: (text: string) => void; drop: (id: number) => void }>((set) => ({
+type Tone = "ok" | "error";
+interface Toast { id: number; text: string; tone: Tone }
+let nextId = 1;
+const useToasts = create<{ toasts: Toast[]; push: (text: string, tone: Tone) => void; drop: (id: number) => void }>((set) => ({
   toasts: [],
-  push: (text) => {
-    const id = Math.random();
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text }] }));
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 3500);
+  push: (text, tone) => {
+    const id = nextId++;
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone }] }));
+    // errors stay longer: people need time to read what went wrong
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), tone === "error" ? 8000 : 3500);
   },
   drop: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));
 
-export const toast = (text: string) => useToasts.getState().push(text);
+export const toast = (text: string, tone: Tone = "ok") => useToasts.getState().push(text, tone);
 
 export function Toaster() {
   const toasts = useToasts((s) => s.toasts);
@@ -22,12 +25,11 @@ export function Toaster() {
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6 md:items-end md:px-6">
       {toasts.map((t) => (
-        <div key={t.id} className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-panel bg-ink px-4 py-3 text-sm text-paper shadow-lg shadow-night/20 [animation:toast-in_160ms_ease-out]">
-          <Check className="size-4 shrink-0 text-signal" aria-hidden />
+        <div key={t.id} role={t.tone === "error" ? "alert" : undefined}
+          className={`pointer-events-auto flex max-w-sm items-start gap-3 rounded-panel px-4 py-3 text-sm shadow-lg shadow-night/20 [animation:toast-in_160ms_ease-out] ${t.tone === "error" ? "bg-danger-tint text-danger ring-1 ring-danger/30" : "bg-ink text-paper"}`}>
+          {t.tone === "error" ? <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> : <Check className="mt-0.5 size-4 shrink-0" aria-hidden />}
           <span className="flex-1">{t.text}</span>
-          <button type="button" aria-label="Dismiss" onClick={() => drop(t.id)} className="text-paper/60 hover:text-paper">
-            <X className="size-4" />
-          </button>
+          <button type="button" aria-label="Dismiss" onClick={() => drop(t.id)} className="opacity-60 hover:opacity-100"><X className="size-4" /></button>
         </div>
       ))}
     </div>

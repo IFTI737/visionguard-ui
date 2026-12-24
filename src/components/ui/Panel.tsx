@@ -11,7 +11,7 @@ export function Panel({
   return (
     <section className={`rounded-panel border border-line bg-paper ${className}`}>
       {(title || actions) && (
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <div className={`flex flex-wrap items-center justify-between gap-3 px-4 pt-4 sm:px-5 ${flush ? "pb-3" : ""}`}>
           <div>
             {title && <h2 className="text-[0.9375rem] font-semibold text-ink">{title}</h2>}
             {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
@@ -39,10 +39,10 @@ export function KeyValue({ rows }: { rows: [React.ReactNode, React.ReactNode][] 
 
 export function EmptyState({ title, body, action }: { title: string; body: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-2 px-4 py-10 sm:px-5">
+    <div className="flex flex-col items-start gap-1.5 px-5 py-12 sm:px-8">
       <p className="font-semibold text-ink">{title}</p>
       <p className="measure text-sm text-muted">{body}</p>
-      {action && <div className="mt-2">{action}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
