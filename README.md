@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VisionGuard UI
 
-## Getting Started
-
-First, run the development server:
+The web app for VisionGuard. Next.js 16, React 19, Tailwind CSS 4.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Two ways to run it
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| `NEXT_PUBLIC_DATA_SOURCE` | What you see |
+|---|---|
+| `demo` (default) | Sample data. No backend needed. |
+| `api` | The real NestJS backend. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To use the backend:
 
-## Learn More
+1. Start the backend on port 5001 (PostgreSQL and Redis running, migrations and seed done).
+2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_DATA_SOURCE=api`.
+3. Fill the empty database once: `npm run fill-backend`. It needs `EXPOSE_DEV_CODES=true` in the backend's `.env`.
+4. `npm run dev` and log in as `rahim.owner@demo.com` with `Passw0rd!demo`.
 
-To learn more about Next.js, take a look at the following resources:
+Restart after every change in `.env.local`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things are
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/proxy.ts                     checks the login before a page opens, and renews it
+src/app/api/auth/[action]        login, register, two-step login, logout (sets httpOnly cookies)
+src/lib/api-client.ts            one function for every call to the backend
+src/lib/api/index.ts             the pages read from here; it picks demo or real data
+src/resources/<module>/service   <module>.service.ts reads, <module>.actions.ts writes
+src/lib/api/mock.ts              the sample data
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The browser never talks to the backend and never sees a token. Pages call the services on the Next.js server, and buttons call server actions.
