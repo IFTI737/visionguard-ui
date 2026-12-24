@@ -1,6 +1,6 @@
 /**
- * Response shapes, named as the NestJS backend returns them (camelCase entity fields).
- * When we connect the real API, only src/lib/api/index.ts changes.
+ * What the pages work with. The demo data and the NestJS backend both arrive in these shapes:
+ * src/lib/api/demo.ts and src/resources/<module>/service do the translation.
  */
 import type { Permission, SiteRole, PlatformRole } from "@/lib/permissions";
 
@@ -17,11 +17,10 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  phone: string;
   role: PlatformRole;
   emailVerified: boolean;
   twoFactorEnabled: boolean;
-  status: "active" | "blocked";
+  status: "active" | "disabled";
   createdAt: string;
 }
 
@@ -32,10 +31,28 @@ export interface Site {
   address: string;
   timezone: string;
   mode: "armed" | "paused";
+  pausedUntil: string | null;
   status: "active" | "suspended" | "deleted";
   sensitivity: number;
+  shareTrainingData: boolean;
   myRole: SiteRole;
   createdAt: string;
+}
+
+/** What the logged-in person may do on one site. */
+export interface Access {
+  memberId: string;
+  role: SiteRole;
+  permissions: Permission[];
+  /** Names of the areas a guard is limited to. null = the whole site. */
+  areas: string[] | null;
+  /** Channels the person switched off, and their quiet hours. */
+  notify: { off: string[]; quiet: { from: string; to: string } | null };
+}
+
+/** One object the AI found. All numbers are 0 to 1 of the picture. */
+export interface Box {
+  x: number; y: number; w: number; h: number; label: string;
 }
 
 export interface Area {
@@ -53,11 +70,23 @@ export interface Camera {
   deviceId: string | null;
   name: string;
   sourceKind: "browser" | "rtsp" | "simulator";
-  sourceRef: string;
+  sourceRef: string | null;
   status: "pending" | "online" | "offline" | "no_signal" | "tampered" | "disabled";
   recordingMode: "off" | "continuous" | "incident_only";
   lastSeenAt: string | null;
-  image: string;
+  /** The newest picture and what the AI saw in it. null = no picture yet. */
+  image: string | null;
+  imageAt: string | null;
+  boxes: Box[];
+}
+
+export interface ModelAssignment {
+  id: string;
+  name: string;
+  version: string;
+  intervalMs: number;
+  conf: number;
+  enabled: boolean;
 }
 
 export type Point = [number, number];
@@ -75,7 +104,6 @@ export interface Zone {
 }
 
 export interface RuleTemplate {
-  id: string;
   code: string;
   name: string;
   description: string;
@@ -85,9 +113,12 @@ export interface RuleTemplate {
 export interface Rule {
   id: string;
   siteId: string;
-  zoneId: string;
-  cameraId: string;
-  templateId: string;
+  /** null for camera checks such as "camera offline", which watch the whole camera. */
+  zoneId: string | null;
+  cameraId: string | null;
+  templateCode: string | null;
+  /** What the rule looks for, in words. */
+  watches: string;
   name: string;
   severity: Severity;
   enabled: boolean;
@@ -97,8 +128,19 @@ export interface Rule {
   mutedUntil: string | null;
 }
 
+export interface IncidentEvent {
+  id: string;
+  type: string;
+  text: string;
+  /** A person, or null when VisionGuard did it. */
+  actor: string | null;
+  at: string;
+}
+
 export interface Incident {
   id: string;
+  /** Short number people can say on the phone, e.g. INC-1042. */
+  code: string;
   siteId: string;
   ruleId: string | null;
   zoneId: string | null;
@@ -113,8 +155,9 @@ export interface Incident {
   lastSeenAt: string;
   acknowledgedBy: string | null;
   resolutionNote: string | null;
-  notes: { author: string; text: string; at: string }[];
-  snapshot: string;
+  events: IncidentEvent[];
+  snapshot: string | null;
+  boxes: Box[];
 }
 
 export interface Alert {
@@ -139,7 +182,7 @@ export interface Member {
   userId: string | null;
   displayName: string;
   email: string | null;
-  phone: string;
+  phone: string | null;
   role: SiteRole | "contact";
   status: "invited" | "active" | "removed";
   permissions: Permission[];
@@ -198,9 +241,10 @@ export interface Pack {
 export interface Billing {
   siteId: string;
   plan: Plan;
-  status: "active" | "past_due" | "cancelled";
+  status: "trialing" | "active" | "past_due" | "cancelled";
   currentPeriodEnd: string;
-  packs: { itemId: string; pack: Pack }[];
+  packs: { itemId: string; code: string; name: string; description: string; priceMinor: number; isDefault: boolean }[];
+  endsAtPeriodEnd: boolean;
   usage: { cameras: number; members: number };
 }
 
@@ -213,8 +257,8 @@ export interface Invoice {
   totalMinor: number;
   periodStart: string;
   periodEnd: string;
-  issuedAt: string;
-  dueAt: string;
+  issuedAt: string | null;
+  dueAt: string | null;
   paidAt: string | null;
   lines: { label: string; amountMinor: number }[];
 }
@@ -265,10 +309,10 @@ export interface Ticket {
 
 export interface ExportJob {
   id: string;
-  kind: "incidents_csv" | "alerts_csv" | "zone_metrics_csv";
-  status: "queued" | "running" | "done" | "failed";
+  reportType: "incidents" | "alerts";
+  status: "queued" | "running" | "ready" | "failed";
   requestedAt: string;
-  rows: number | null;
+  expiresAt: string | null;
 }
 
 export interface Recording {
@@ -278,7 +322,24 @@ export interface Recording {
   startedAt: string;
   durationS: number | null;
   incidentId: string | null;
-  image: string;
+  image: string | null;
+  /** Set for clips that can be played. */
+  video: string | null;
+}
+
+/** The pieces of video around one incident, in order. */
+export interface Clip {
+  complete: boolean;
+  segments: { url: string; playFromMs: number; playToMs: number }[];
+}
+
+export interface ReportSummary {
+  days: number;
+  incidents: number;
+  falseAlarms: number;
+  stillOpen: number;
+  secondsToRespond: number | null;
+  byCamera: { camera: string; incidents: number }[];
 }
 
 export interface ZoneMetric {
@@ -290,12 +351,23 @@ export interface ZoneMetric {
 export interface AdminSite {
   id: string;
   name: string;
-  owner: string;
-  plan: Plan["code"];
-  cameras: number;
+  kind: Site["kind"];
   status: Site["status"];
-  openIncidents: number;
   createdAt: string;
+}
+
+/** What staff may see of a customer's site: numbers and titles, never pictures. */
+export interface AdminSiteDetail {
+  id: string;
+  name: string;
+  kind: Site["kind"];
+  status: Site["status"];
+  plan: string | null;
+  subscriptionStatus: string | null;
+  cameras: number;
+  members: number;
+  openIncidents: number;
+  recentIncidents: { title: string; severity: Severity; status: string; startedAt: string }[];
 }
 
 export interface AuditEntry {
@@ -309,8 +381,14 @@ export interface AuditEntry {
 export interface Feedback {
   id: string;
   siteName: string;
-  ruleName: string;
+  label: string;
   verdict: "real" | "false_alarm";
   reason: string | null;
   at: string;
+}
+
+export interface HealthCheck {
+  name: string;
+  status: "ok" | "warn" | "down";
+  detail: string;
 }

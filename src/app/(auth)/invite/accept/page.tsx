@@ -1,18 +1,17 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import { AcceptInviteForm } from "@/components/auth/AcceptInviteForm";
 import { AuthHeading } from "@/components/auth/AuthHeading";
-import { SimpleForm } from "@/components/auth/SimpleForm";
-import { KeyValue } from "@/components/ui/Panel";
 
-export const metadata: Metadata = { title: "Accept invite" };
+export const metadata: Metadata = { title: "Accept invitation" };
 
 export default function AcceptInvitePage() {
   return (
     <>
-      <AuthHeading title="Join Rahim's House" body="Rahim Uddin invited you to help watch this site." />
-      <div className="mb-6 border-y border-line py-4">
-        <KeyValue rows={[["Site", "Rahim's House, Uttara"], ["Your role", "Guard"], ["Areas", "Front gate, Side walkway"]]} />
-      </div>
-      <SimpleForm submit="Accept and open the site" next="/sites/uttara-home" signInAs="guard" fields={[]} />
+      <AuthHeading title="Join a site" body="Somebody invited you to help watch their place. Your role and areas are already set." />
+      <Suspense>
+        <AcceptInviteForm />
+      </Suspense>
     </>
   );
 }

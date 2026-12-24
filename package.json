@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "fill-backend": "node scripts/fill-backend.mjs",
     "postinstall": "node scripts/copy-ort.mjs"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "three": "^0.187.0",
+    "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },
   "devDependencies": {

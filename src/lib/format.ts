@@ -1,4 +1,7 @@
-import { NOW } from "@/lib/api/mock";
+import { DEMO_NOW, isLive } from "@/lib/data-source";
+
+/** The demo data is frozen at one moment, so "6 min ago" stays true. The real app uses the real clock. */
+export const nowMs = () => (isLive ? Date.now() : Date.parse(DEMO_NOW));
 
 const dhaka = "Asia/Dhaka";
 
@@ -24,10 +27,10 @@ export function clock(iso: string) {
   }).format(new Date(iso));
 }
 
-/** "6 min ago", measured from the demo's fixed "now". */
+/** "6 min ago" */
 export function ago(iso: string | null) {
   if (!iso) return "Never";
-  const min = Math.round((Date.parse(NOW) - Date.parse(iso)) / 60_000);
+  const min = Math.round((nowMs() - Date.parse(iso)) / 60_000);
   if (min < 1) return "Just now";
   if (min < 60) return `${min} min ago`;
   const h = Math.round(min / 60);

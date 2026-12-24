@@ -1,12 +1,15 @@
 "use client";
 
 /**
- * Dummy login. Clicking "Log in" just flips signedIn; nothing is checked.
- * The demo role switcher lets you see the app as an owner, guard, viewer, support or admin.
- * Later this store will hold the JWT pair from POST /auth/login instead.
+ * Who is looking at the app.
+ *   backend : the layout reads GET /me and GET /members/me on the server and passes it down (ViewerProvider).
+ *   demo    : a pretend login. The role switcher shows the app as an owner, guard, viewer, support or admin.
+ * This only decides which buttons are shown. The backend checks every request again.
  */
+import { createContext, useContext } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { useHydrated } from "@/lib/useHydrated";
 import { ROLE_PRESETS, type Permission, type PlatformRole, type SiteRole } from "@/lib/permissions";
 
 export type DemoPersona = "owner" | "manager" | "guard" | "viewer" | "support" | "admin";
@@ -41,14 +44,34 @@ export const useSession = create<SessionState>()(
   ),
 );
 
-export function usePersona() {
-  const persona = useSession((s) => s.persona);
-  return { key: persona, ...PERSONAS[persona] };
+export interface Viewer {
+  name: string;
+  email: string;
+  platformRole: PlatformRole;
+  siteRole: SiteRole;
+  permissions: readonly Permission[];
+  /** null = every area of the site */
+  areas: string[] | null;
+}
+
+export const ViewerContext = createContext<Viewer | null>(null);
+
+export function useViewer(): Viewer {
+  const real = useContext(ViewerContext);
+  const persona = PERSONAS[useSession((s) => s.persona)];
+  return real ?? { ...persona, permissions: ROLE_PRESETS[persona.siteRole], areas: null };
+}
+
+/** False only in the demo, during the first render, before the chosen role is read from this browser. */
+export function useViewerReady() {
+  const real = useContext(ViewerContext);
+  const hydrated = useHydrated();
+  return real !== null || hydrated;
 }
 
 export function useCan() {
-  const { siteRole } = usePersona();
-  return (perm: Permission) => ROLE_PRESETS[siteRole].includes(perm);
+  const { permissions } = useViewer();
+  return (perm: Permission) => permissions.includes(perm);
 }
 
 /** Where a persona lands after logging in. */

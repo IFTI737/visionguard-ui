@@ -1,18 +1,24 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
+import { AuthForm, type AuthField } from "@/components/auth/AuthForm";
 import { AuthHeading } from "@/components/auth/AuthHeading";
-import { SimpleForm } from "@/components/auth/SimpleForm";
 
 export const metadata: Metadata = { title: "Reset your password" };
 
+// 1. DATA
+const FIELDS: AuthField[] = [
+  { name: "email", label: "Email", type: "email", autoComplete: "email", demo: "rahim.owner@demo.com" },
+];
+
+// 2. THE PAGE
 export default function ForgotPasswordPage() {
   return (
     <>
       <AuthHeading title="Reset your password" body={<>Remembered it? <Link href="/login" className="font-medium text-brand-dark underline-offset-4 hover:underline">Log in</Link></>} />
-      <SimpleForm submit="Send reset link"
-        fields={[{ name: "email", label: "Email", type: "email", defaultValue: "rahim.owner@demo.com", autoComplete: "email" }]}
-        done={<>If an account uses that email, a reset link is on its way. In this demo, <Link href="/reset-password" className="font-medium text-brand-dark underline-offset-4 hover:underline">open the reset page</Link>.</>}
-      />
+      <Suspense>
+        <AuthForm action="forgot-password" submit="Send me a code" fields={FIELDS} next="/reset-password" />
+      </Suspense>
     </>
   );
 }

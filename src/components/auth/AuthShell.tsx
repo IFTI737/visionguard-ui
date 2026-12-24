@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Logo } from "@/components/shell/Logo";
+import { isLive } from "@/lib/data-source";
 import { ThemeToggle, useTheme } from "@/components/theme/ThemeToggle";
 
 const AuthWorld = dynamic(() => import("./AuthWorld"), { ssr: false, loading: () => null });
@@ -67,7 +68,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
 
-      <p className="relative z-10 px-5 pb-5 text-sm text-muted sm:px-8 lg:px-12">Demo build with sample data. Every button signs you in.</p>
+      {!isLive && <p className="relative z-10 px-5 pb-5 text-sm text-muted sm:px-8 lg:px-12">Demo with sample data. Every button logs you in.</p>}
     </div>
   );
 }

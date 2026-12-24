@@ -2,25 +2,25 @@
  * Dummy data for the v2 UI. Values follow the backend seed (plans, packs, permission presets).
  * Times are fixed so server rendering stays deterministic.
  */
+import { DEMO_NOW as NOW } from "@/lib/data-source";
 import { ROLE_PRESETS } from "@/lib/permissions";
+import { WALKWAY_BOXES } from "@/lib/walkway";
 import type {
-  AdminSite, Alert, Area, AuditEntry, Billing, Camera, Conversation, Device, EscalationPolicy,
-  Endpoint, ExportJob, Feedback, Incident, Invoice, Member, Message, Pack, Plan, Recording, Rule,
+  AdminSite, AdminSiteDetail, Alert, Area, AuditEntry, Billing, Camera, Conversation, Device, EscalationPolicy,
+  Endpoint, ExportJob, Feedback, HealthCheck, Incident, IncidentEvent, Invoice, Member, Message, Pack, Plan, Recording, Rule,
   RuleTemplate, Session, Site, Ticket, User, Zone, ZoneMetric,
 } from "./types";
 
-/** "Now" for the demo: 9 Dec 2026, 2:00 pm in Dhaka. */
-export const NOW = "2026-12-09T08:00:00.000Z";
 const ago = (minutes: number) => new Date(Date.parse(NOW) - minutes * 60_000).toISOString();
 
 const EMPTY = "/demo/walkway-empty.jpg";
 const PERSON = "/demo/walkway-person.jpg";
+const boxesFor = (image: string | null | undefined) => (image === PERSON ? WALKWAY_BOXES : []);
 
 export const me: User = {
   id: "u-rahim",
   name: "Rahim Uddin",
   email: "rahim.owner@demo.com",
-  phone: "+880 1711-000111",
   role: "customer",
   emailVerified: true,
   twoFactorEnabled: false,
@@ -34,8 +34,8 @@ export const plans: Plan[] = [
   { code: "pro", name: "Pro", priceMinor: 399_900, cameraLimit: 32, memberLimit: null, packSlots: 3, retentionDays: 30 },
 ];
 
-const t = (id: string, code: string, name: string, description: string, packCode: string): RuleTemplate => ({
-  id, code, name, description, packCode,
+const t = (_id: string, code: string, name: string, description: string, packCode: string): RuleTemplate => ({
+  code, name, description, packCode,
 });
 
 export const templates: RuleTemplate[] = [
@@ -66,11 +66,11 @@ export const packs: Pack[] = [
 export const sites: Site[] = [
   {
     id: "uttara-home", name: "Rahim's House, Uttara", kind: "home", address: "House 12, Road 7, Sector 4, Uttara, Dhaka",
-    timezone: "Asia/Dhaka", mode: "armed", status: "active", sensitivity: 2, myRole: "owner", createdAt: "2026-09-02T04:20:00.000Z",
+    timezone: "Asia/Dhaka", mode: "armed", pausedUntil: null, status: "active", sensitivity: 2, shareTrainingData: true, myRole: "owner", createdAt: "2026-09-02T04:20:00.000Z",
   },
   {
     id: "gazipur-farm", name: "Green Valley Farm, Gazipur", kind: "farm", address: "Bhawal Road, Gazipur",
-    timezone: "Asia/Dhaka", mode: "armed", status: "active", sensitivity: 2, myRole: "owner", createdAt: "2026-10-11T06:00:00.000Z",
+    timezone: "Asia/Dhaka", mode: "armed", pausedUntil: null, status: "active", sensitivity: 2, shareTrainingData: true, myRole: "owner", createdAt: "2026-10-11T06:00:00.000Z",
   },
 ];
 
@@ -88,7 +88,7 @@ const cam = (
   image = EMPTY, recordingMode: Camera["recordingMode"] = "incident_only", lastSeen = 1,
 ): Camera => ({
   id, siteId, areaId, deviceId: siteId === "uttara-home" ? "dv-1" : "dv-3", name, sourceKind: "rtsp", sourceRef, status,
-  recordingMode, lastSeenAt: status === "offline" ? ago(190) : ago(lastSeen), image,
+  recordingMode, lastSeenAt: status === "offline" ? ago(190) : ago(lastSeen), image, imageAt: ago(status === "offline" ? 190 : 0), boxes: boxesFor(image),
 });
 
 export const cameras: Camera[] = [
@@ -112,15 +112,15 @@ export const zones: Zone[] = [
 ];
 
 export const rules: Rule[] = [
-  { id: "r-1", siteId: "uttara-home", zoneId: "z-walk", cameraId: "cam-walk", templateId: "tpl-1", name: "Person on walkway at night",
+  { id: "r-1", siteId: "uttara-home", zoneId: "z-walk", cameraId: "cam-walk", templateCode: "person_in_zone", watches: "A person in the zone", name: "Person on walkway at night",
     severity: "high", enabled: true, schedule: { from: "18:00", to: "06:00" }, sustainS: 3, cooldownS: 300, mutedUntil: null },
-  { id: "r-2", siteId: "uttara-home", zoneId: "z-gate", cameraId: "cam-gate", templateId: "tpl-4", name: "Someone waits at the gate",
+  { id: "r-2", siteId: "uttara-home", zoneId: "z-gate", cameraId: "cam-gate", templateCode: "loitering", watches: "Someone who stays too long", name: "Someone waits at the gate",
     severity: "medium", enabled: true, schedule: null, sustainS: 60, cooldownS: 600, mutedUntil: null },
-  { id: "r-3", siteId: "uttara-home", zoneId: "z-roof", cameraId: "cam-roof", templateId: "tpl-1", name: "Person near roof edge",
+  { id: "r-3", siteId: "uttara-home", zoneId: "z-roof", cameraId: "cam-roof", templateCode: "person_in_zone", watches: "A person in the zone", name: "Person near roof edge",
     severity: "critical", enabled: true, schedule: null, sustainS: 2, cooldownS: 120, mutedUntil: null },
-  { id: "r-4", siteId: "uttara-home", zoneId: "z-gate", cameraId: "cam-gate", templateId: "tpl-3", name: "Gate camera blocked",
+  { id: "r-4", siteId: "uttara-home", zoneId: "z-gate", cameraId: "cam-gate", templateCode: "camera_blocked", watches: "Picture dark or covered", name: "Gate camera blocked",
     severity: "medium", enabled: false, schedule: null, sustainS: 10, cooldownS: 900, mutedUntil: null },
-  { id: "r-5", siteId: "gazipur-farm", zoneId: "z-shed", cameraId: "cam-shed", templateId: "tpl-5", name: "Cattle outside at night",
+  { id: "r-5", siteId: "gazipur-farm", zoneId: "z-shed", cameraId: "cam-shed", templateCode: "animal_in_shed", watches: "Cattle outside the shed", name: "Cattle outside at night",
     severity: "high", enabled: true, schedule: { from: "20:00", to: "05:00" }, sustainS: 20, cooldownS: 900, mutedUntil: null },
 ];
 
@@ -128,14 +128,21 @@ const inc = (
   id: string, siteId: string, title: string, severity: Incident["severity"], status: Incident["status"], riskScore: number,
   minutesAgo: number, opts: Partial<Incident> = {},
 ): Incident => ({
-  id, siteId, ruleId: "r-1", zoneId: "z-walk", cameraId: "cam-walk", kind: "person_in_zone", title, severity, status, riskScore,
+  id, code: id.toUpperCase(), siteId, ruleId: "r-1", zoneId: "z-walk", cameraId: "cam-walk", kind: "person_in_zone", title, severity, status, riskScore,
   reasons: [
     { text: "Person detected inside the zone", points: 30 },
     { text: "Inside restricted zone “Walkway after dark”", points: 40 },
   ],
   startedAt: ago(minutesAgo), lastSeenAt: ago(Math.max(minutesAgo - 2, 0)), acknowledgedBy: null, resolutionNote: null,
-  notes: [], snapshot: PERSON, ...opts,
+  snapshot: PERSON, ...opts,
+  boxes: boxesFor(opts.snapshot === undefined ? PERSON : opts.snapshot),
+  events: [
+    { id: `${id}-1`, type: "created", text: "VisionGuard opened this incident", actor: null, at: ago(minutesAgo) },
+    ...(riskScore >= 50 ? [{ id: `${id}-2`, type: "alert_sent", text: "Alert sent to the team", actor: null, at: ago(minutesAgo) }] : []),
+    ...(opts.events ?? []),
+  ],
 });
+const did = (id: string, type: string, text: string, actor: string, minutesAgo: number): IncidentEvent => ({ id, type, text, actor, at: ago(minutesAgo) });
 
 export const incidents: Incident[] = [
   inc("inc-1042", "uttara-home", "Person on the side walkway", "high", "open", 70, 6, {
@@ -154,11 +161,15 @@ export const incidents: Incident[] = [
   inc("inc-1040", "uttara-home", "Someone waited at the gate for 4 minutes", "medium", "acknowledged", 52, 95, {
     ruleId: "r-2", zoneId: "z-gate", cameraId: "cam-gate", kind: "loitering", acknowledgedBy: "Karim (Guard)",
     snapshot: EMPTY, reasons: [{ text: "Same person stayed 4 min 10 s", points: 52 }],
-    notes: [{ author: "Karim (Guard)", text: "Delivery rider waiting for a call. Checked, no problem.", at: ago(88) }],
+    events: [
+      did("e-1", "acknowledged", "Saw it and is checking", "Karim Mia", 93),
+      did("e-2", "note", "Delivery rider waiting for a call. Checked, no problem.", "Karim Mia", 88),
+    ],
   }),
   inc("inc-1039", "uttara-home", "Person near the roof edge", "critical", "resolved", 92, 60 * 20, {
     ruleId: "r-3", zoneId: "z-roof", cameraId: "cam-roof", acknowledgedBy: "Rahim Uddin", snapshot: EMPTY,
     resolutionNote: "Water tank cleaner, expected visit.",
+    events: [did("e-3", "acknowledged", "Answered the phone call and pressed 1", "Rahim Uddin", 60 * 20 - 2), did("e-4", "resolved", "Water tank cleaner, expected visit.", "Rahim Uddin", 60 * 20 - 15)],
     reasons: [
       { text: "Person detected inside the zone", points: 30 },
       { text: "Hazard zone, always on", points: 62 },
@@ -166,6 +177,7 @@ export const incidents: Incident[] = [
   }),
   inc("inc-1038", "uttara-home", "Person on the side walkway", "high", "false_alarm", 70, 60 * 27, {
     snapshot: PERSON, resolutionNote: "Authorized person: our driver.",
+    events: [did("e-5", "false_alarm", "Authorized person: our driver.", "Rahim Uddin", 60 * 27 - 6)],
   }),
   inc("inc-1037", "uttara-home", "Someone waited at the gate for 2 minutes", "medium", "resolved", 41, 60 * 49, {
     ruleId: "r-2", zoneId: "z-gate", cameraId: "cam-gate", kind: "loitering", snapshot: EMPTY,
@@ -270,14 +282,16 @@ export const policies: EscalationPolicy[] = [
   },
 ];
 
+const bought = (itemId: string, p: Pack) => ({ itemId, code: p.code, name: p.name, description: p.description, priceMinor: p.priceMinor, isDefault: p.isDefault });
+
 export const billing: Record<string, Billing> = {
   "uttara-home": {
     siteId: "uttara-home", plan: plans[1], status: "active", currentPeriodEnd: "2027-01-02T00:00:00.000Z",
-    packs: [{ itemId: "si-1", pack: packs[0] }], usage: { cameras: 4, members: 5 },
+    packs: [bought("si-1", packs[0])], endsAtPeriodEnd: false, usage: { cameras: 4, members: 5 },
   },
   "gazipur-farm": {
     siteId: "gazipur-farm", plan: plans[1], status: "active", currentPeriodEnd: "2027-01-11T00:00:00.000Z",
-    packs: [{ itemId: "si-2", pack: packs[0] }, { itemId: "si-3", pack: packs[1] }], usage: { cameras: 2, members: 2 },
+    packs: [bought("si-2", packs[0]), bought("si-3", packs[1])], endsAtPeriodEnd: false, usage: { cameras: 2, members: 2 },
   },
 };
 
@@ -360,18 +374,18 @@ export const tickets: Ticket[] = [
 ];
 
 export const exportsList: ExportJob[] = [
-  { id: "ex-31", kind: "incidents_csv", status: "done", requestedAt: ago(60 * 26), rows: 184 },
-  { id: "ex-32", kind: "alerts_csv", status: "running", requestedAt: ago(3), rows: null },
-  { id: "ex-30", kind: "zone_metrics_csv", status: "failed", requestedAt: ago(60 * 24 * 4), rows: null },
+  { id: "ex-32", reportType: "alerts", status: "running", requestedAt: ago(3), expiresAt: null },
+  { id: "ex-31", reportType: "incidents", status: "ready", requestedAt: ago(60 * 26), expiresAt: ago(-60 * 24 * 6) },
+  { id: "ex-30", reportType: "incidents", status: "failed", requestedAt: ago(60 * 24 * 4), expiresAt: null },
 ];
 
 export const recordings: Recording[] = [
-  { id: "rc-1", cameraId: "cam-walk", kind: "clip", startedAt: ago(6), durationS: 42, incidentId: "inc-1042", image: PERSON },
-  { id: "rc-2", cameraId: "cam-gate", kind: "clip", startedAt: ago(95), durationS: 260, incidentId: "inc-1040", image: EMPTY },
-  { id: "rc-3", cameraId: "cam-walk", kind: "snapshot", startedAt: ago(120), durationS: null, incidentId: null, image: EMPTY },
-  { id: "rc-4", cameraId: "cam-roof", kind: "clip", startedAt: ago(60 * 20), durationS: 75, incidentId: "inc-1039", image: EMPTY },
-  { id: "rc-5", cameraId: "cam-walk", kind: "clip", startedAt: ago(60 * 27), durationS: 38, incidentId: "inc-1038", image: PERSON },
-  { id: "rc-6", cameraId: "cam-shed", kind: "clip", startedAt: ago(15), durationS: 64, incidentId: "inc-2011", image: EMPTY },
+  { id: "rc-1", cameraId: "cam-walk", kind: "clip", startedAt: ago(6), durationS: 42, incidentId: "inc-1042", image: PERSON, video: null },
+  { id: "rc-2", cameraId: "cam-gate", kind: "clip", startedAt: ago(95), durationS: 260, incidentId: "inc-1040", image: EMPTY, video: null },
+  { id: "rc-3", cameraId: "cam-walk", kind: "snapshot", startedAt: ago(120), durationS: null, incidentId: null, image: EMPTY, video: null },
+  { id: "rc-4", cameraId: "cam-roof", kind: "clip", startedAt: ago(60 * 20), durationS: 75, incidentId: "inc-1039", image: EMPTY, video: null },
+  { id: "rc-5", cameraId: "cam-walk", kind: "clip", startedAt: ago(60 * 27), durationS: 38, incidentId: "inc-1038", image: PERSON, video: null },
+  { id: "rc-6", cameraId: "cam-shed", kind: "clip", startedAt: ago(15), durationS: 64, incidentId: "inc-2011", image: EMPTY, video: null },
 ];
 
 /** People counted per hour in a zone today, against the weekly baseline. */
@@ -385,20 +399,27 @@ export const zoneMetrics: ZoneMetric[] = [
 
 export const allUsers: User[] = [
   me,
-  { ...me, id: "u-nasrin", name: "Nasrin Akter", email: "nasrin@demo.com", phone: "+880 1811-222333", createdAt: "2026-09-10T04:00:00.000Z" },
-  { ...me, id: "u-karim", name: "Karim Mia", email: "karim.guard@demo.com", phone: "+880 1911-444555", createdAt: "2026-10-10T04:00:00.000Z" },
-  { ...me, id: "u-mostafa", name: "Mostafa Kamal", email: "mostafa@kamalfish.com", phone: "+880 1715-101010", twoFactorEnabled: true, createdAt: "2026-11-20T04:00:00.000Z" },
-  { ...me, id: "u-shirin", name: "Shirin Sultana", email: "shirin@sultanafashion.com", phone: "+880 1716-202020", status: "blocked", createdAt: "2026-11-01T04:00:00.000Z" },
-  { ...me, id: "u-farhana", name: "Farhana Islam", email: "farhana@visionguard.app", phone: "+880 1717-303030", role: "support", createdAt: "2026-08-01T04:00:00.000Z" },
-  { ...me, id: "u-admin", name: "Iftekhar Bin Shoib", email: "admin@visionguard.app", phone: "+880 1876-907822", role: "admin", twoFactorEnabled: true, createdAt: "2026-08-01T04:00:00.000Z" },
+  { ...me, id: "u-nasrin", name: "Nasrin Akter", email: "nasrin@demo.com", createdAt: "2026-09-10T04:00:00.000Z" },
+  { ...me, id: "u-karim", name: "Karim Mia", email: "karim.guard@demo.com", createdAt: "2026-10-10T04:00:00.000Z" },
+  { ...me, id: "u-mostafa", name: "Mostafa Kamal", email: "mostafa@kamalfish.com", twoFactorEnabled: true, createdAt: "2026-11-20T04:00:00.000Z" },
+  { ...me, id: "u-shirin", name: "Shirin Sultana", email: "shirin@sultanafashion.com", status: "disabled", createdAt: "2026-11-01T04:00:00.000Z" },
+  { ...me, id: "u-farhana", name: "Farhana Islam", email: "farhana@visionguard.app", role: "support", createdAt: "2026-08-01T04:00:00.000Z" },
+  { ...me, id: "u-admin", name: "Iftekhar Bin Shoib", email: "admin@visionguard.app", role: "admin", twoFactorEnabled: true, createdAt: "2026-08-01T04:00:00.000Z" },
 ];
 
-export const adminSites: AdminSite[] = [
-  { id: "uttara-home", name: "Rahim's House, Uttara", owner: "Rahim Uddin", plan: "standard", cameras: 4, status: "active", openIncidents: 2, createdAt: "2026-09-02T04:20:00.000Z" },
-  { id: "gazipur-farm", name: "Green Valley Farm, Gazipur", owner: "Rahim Uddin", plan: "standard", cameras: 2, status: "active", openIncidents: 1, createdAt: "2026-10-11T06:00:00.000Z" },
-  { id: "kamal-fish", name: "Kamal Fisheries, Mymensingh", owner: "Mostafa Kamal", plan: "basic", cameras: 2, status: "active", openIncidents: 0, createdAt: "2026-11-20T05:00:00.000Z" },
-  { id: "sultana-shop", name: "Sultana Fashion House, Mirpur", owner: "Shirin Sultana", plan: "pro", cameras: 11, status: "suspended", openIncidents: 0, createdAt: "2026-11-01T05:00:00.000Z" },
-  { id: "rupayan-site", name: "Rupayan Tower site, Bashundhara", owner: "Engr. Habib", plan: "pro", cameras: 18, status: "active", openIncidents: 4, createdAt: "2026-10-20T05:00:00.000Z" },
+const adminSite = (
+  id: string, name: string, kind: Site["kind"], plan: string, cameras: number, members: number, openIncidents: number, createdAt: string, status: Site["status"] = "active",
+): AdminSiteDetail & AdminSite => ({
+  id, name, kind, status, plan, subscriptionStatus: status === "suspended" ? "past_due" : "active", cameras, members, openIncidents, createdAt,
+  recentIncidents: incidents.filter((i) => i.siteId === id).slice(0, 5).map(({ title, severity, status: s, startedAt }) => ({ title, severity, status: s, startedAt })),
+});
+
+export const adminSites = [
+  adminSite("uttara-home", "Rahim's House, Uttara", "home", "Standard", 4, 5, 2, "2026-09-02T04:20:00.000Z"),
+  adminSite("gazipur-farm", "Green Valley Farm, Gazipur", "farm", "Standard", 2, 2, 1, "2026-10-11T06:00:00.000Z"),
+  adminSite("kamal-fish", "Kamal Fisheries, Mymensingh", "farm", "Basic", 2, 1, 0, "2026-11-20T05:00:00.000Z"),
+  adminSite("sultana-shop", "Sultana Fashion House, Mirpur", "shop", "Pro", 11, 6, 0, "2026-11-01T05:00:00.000Z", "suspended"),
+  adminSite("rupayan-site", "Rupayan Tower site, Bashundhara", "construction", "Pro", 18, 14, 4, "2026-10-20T05:00:00.000Z"),
 ];
 
 export const audit: AuditEntry[] = [
@@ -410,11 +431,11 @@ export const audit: AuditEntry[] = [
 ];
 
 export const feedback: Feedback[] = [
-  { id: "fb-1", siteName: "Rahim's House, Uttara", ruleName: "Person on walkway at night", verdict: "false_alarm", reason: "authorized_person", at: ago(60 * 27) },
-  { id: "fb-2", siteName: "Rahim's House, Uttara", ruleName: "Person near roof edge", verdict: "real", reason: null, at: ago(60 * 20) },
-  { id: "fb-3", siteName: "Rupayan Tower site, Bashundhara", ruleName: "No helmet on site", verdict: "real", reason: null, at: ago(60 * 9) },
-  { id: "fb-4", siteName: "Green Valley Farm, Gazipur", ruleName: "Cattle outside at night", verdict: "false_alarm", reason: "light_or_shadow", at: ago(60 * 30) },
-  { id: "fb-5", siteName: "Rupayan Tower site, Bashundhara", ruleName: "No helmet on site", verdict: "false_alarm", reason: "wrong_object", at: ago(60 * 12) },
+  { id: "fb-1", siteName: "Rahim's House, Uttara", label: "Person on walkway at night", verdict: "false_alarm", reason: "authorized_person", at: ago(60 * 27) },
+  { id: "fb-2", siteName: "Rahim's House, Uttara", label: "Person near roof edge", verdict: "real", reason: null, at: ago(60 * 20) },
+  { id: "fb-3", siteName: "Rupayan Tower site, Bashundhara", label: "No helmet on site", verdict: "real", reason: null, at: ago(60 * 9) },
+  { id: "fb-4", siteName: "Green Valley Farm, Gazipur", label: "Cattle outside at night", verdict: "false_alarm", reason: "light_or_shadow", at: ago(60 * 30) },
+  { id: "fb-5", siteName: "Rupayan Tower site, Bashundhara", label: "No helmet on site", verdict: "false_alarm", reason: "wrong_object", at: ago(60 * 12) },
 ];
 
 export const metrics = {
@@ -422,13 +443,18 @@ export const metrics = {
     { month: "Aug", bdt: 0 }, { month: "Sep", bdt: 12_480 }, { month: "Oct", bdt: 41_970 },
     { month: "Nov", bdt: 96_360 }, { month: "Dec", bdt: 58_970 },
   ],
-  subscriptions: { basic: 14, standard: 22, pro: 6, packs: { farm: 5, shop: 7, workplace: 2, construction: 3 } },
-  usage: { sites: 42, cameras: 219, incidentsToday: 61, alertsToday: 38, callsToday: 4, falseAlarmRate: 0.18 },
+  subscriptions: {
+    byPlan: [{ label: "Basic", n: 14 }, { label: "Standard", n: 22 }, { label: "Pro", n: 6 }],
+    packs: [{ label: "Shop", n: 7 }, { label: "Farm", n: 5 }, { label: "Construction", n: 3 }, { label: "Workplace", n: 2 }],
+  },
+  usage: [
+    { label: "People with an account", value: "118" }, { label: "Active sites", value: "42" }, { label: "Cameras online", value: "204 of 219" },
+    { label: "Incidents in 24 hours", value: "61" }, { label: "Alerts in 24 hours", value: "38" }, { label: "Open tickets", value: "3" },
+  ],
   health: [
-    { name: "PostgreSQL", status: "ok", detail: "54 tables, 12 ms ping" },
-    { name: "Redis", status: "ok", detail: "1.2 MB used, 3 ms ping" },
-    { name: "Alert queue (Bull)", status: "ok", detail: "0 waiting, 0 failed" },
-    { name: "Email (SMTP)", status: "warn", detail: "Not configured, emails are logged only" },
-    { name: "Voice calls", status: "warn", detail: "Mock provider in use" },
-  ] as { name: string; status: "ok" | "warn" | "down"; detail: string }[],
+    { name: "PostgreSQL", status: "ok", detail: "Answered in 12 ms" },
+    { name: "Redis", status: "ok", detail: "Answered" },
+    { name: "Incident queue", status: "ok", detail: "0 waiting, 0 failed" },
+    { name: "Delivery queue", status: "warn", detail: "0 waiting, 2 failed" },
+  ] as HealthCheck[],
 };
