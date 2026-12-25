@@ -99,7 +99,6 @@ async function main() {
   const roofBox = [0.12, 0.45, 0.1, 0.4];
   const walkBox = [0.64, 0.33, 0.13, 0.5];
   await snapshot(camRoof, "walkway-empty.jpg", await person(camRoof, roofBox, 95));
-  await snapshot(camWalk, "walkway-person.jpg", await person(camWalk, walkBox, 6), [{ cls: "person", conf: 0.91, box: walkBox }]);
   await snapshot(camGate, "walkway-empty.jpg", new Date().toISOString());
   await call("POST", "/device/heartbeat", { device: key, body: { swVersion: "1.4.2", uptimeS: 3600, cameras: [camGate, camWalk, camRoof].map((c) => ({ cameraId: c.id, state: "ok" })) } });
 
@@ -118,6 +117,8 @@ async function main() {
       }
     }
   }
+  // The second event comes after the first one was answered, so one incident is still waiting.
+  await snapshot(camWalk, "walkway-person.jpg", await person(camWalk, walkBox, 6), [{ cls: "person", conf: 0.91, box: walkBox }]);
   await call("POST", `${s}/members/contacts`, { token, body: { displayName: "Jamal (neighbour)", phone: "+8801511888999" } });
   await call("POST", `${s}/exports`, { token, body: { reportType: "incidents", format: "csv" } });
   await call("POST", "/support/tickets", { token, body: { siteId: site.id, category: "false_alarm", subject: "Walkway alert fires for our own driver", body: "Our driver parks on the walkway every night. Can I stop this alert for him?" } });

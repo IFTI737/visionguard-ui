@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isLive } from "@/lib/data-source";
 import type { Metadata } from "next";
 import { money } from "@/lib/format";
 import { HeroFlight } from "@/components/marketing/HeroFlight";
@@ -160,7 +161,7 @@ export default function HomePage() {
           </h2>
           <div className="mt-10 flex flex-wrap gap-3">
             <Link href="/register" className={buttonClass("primary", "lg", "rounded-full px-7")}>Start free for 14 days</Link>
-            <Link href="/login" className={buttonClass("secondary", "lg", "rounded-full border-line-strong bg-transparent px-7")}>Open the demo</Link>
+            <Link href="/login" className={buttonClass("secondary", "lg", "rounded-full border-line-strong bg-transparent px-7")}>{isLive ? "Log in" : "Open the demo"}</Link>
           </div>
         </div>
       </section>

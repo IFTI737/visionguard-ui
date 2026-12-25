@@ -44,7 +44,7 @@ export default async function PlanPage({ params }: PageProps<"/sites/[siteId]/bi
                 <span className="block font-medium text-ink">{p.name}<span className="ml-2 font-normal text-muted">{p.priceMinor ? `${money(p.priceMinor)} a month` : "Included"}</span></span>
                 <span className="block text-sm text-muted">{p.templates.map((t) => t.name).join(", ")}</span>
               </span>
-              {p.isDefault ? <Badge>Always on</Badge> : bought(p.code)
+              {p.isDefault ? <span><Badge>Always on</Badge></span> : bought(p.code)
                 ? <ActionButton size="sm" variant="ghost" label="Remove" done={`${p.name} pack removed.`} action={removePack.bind(null, siteId, bought(p.code)!.itemId)} confirm={{ title: `Remove the ${p.name} pack?`, body: "You can’t make new rules from it any more.", button: "Remove pack" }} />
                 : <ActionButton size="sm" label="Add pack" done={`${p.name} pack added.`} action={addPack.bind(null, siteId, p.code)} />}
             </li>

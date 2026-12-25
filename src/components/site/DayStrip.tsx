@@ -44,14 +44,15 @@ export function DayStrip({ siteId, cameras, incidents }: { siteId: string; camer
           {ticks.map((t) => <span key={t} aria-hidden className="absolute inset-y-0 w-px bg-line/70" style={{ left: `${at(t)}%` }} />)}
           <ul className="relative">
             {cameras.map((c) => (
-              <li key={c.id} className="relative h-9">
+              <li key={c.id} className="relative h-12 sm:h-9">
+                <span aria-hidden className="absolute top-0.5 left-0 text-2xs text-ink-2 sm:hidden">{c.name}</span>
                 <span className="sr-only">{c.name}: {today.filter((i) => i.cameraId === c.id).length} incidents</span>
-                <span aria-hidden className={`absolute inset-x-0 top-1/2 h-px ${c.status === "online" ? "bg-line-strong" : "border-t border-dashed border-warn-fill"}`} />
+                <span aria-hidden className={`absolute inset-x-0 bottom-[1.125rem] h-px ${c.status === "online" ? "bg-line-strong" : "border-t border-dashed border-warn-fill"}`} />
                 {today.filter((i) => i.cameraId === c.id).map((i) => {
                   const x = at(Date.parse(i.startedAt));
                   return (
                     <Link key={i.id} href={`/sites/${siteId}/incidents/${i.id}`} aria-label={`${i.title}, ${ago(i.startedAt)}`}
-                      className="group absolute top-0 z-10 flex h-9 w-6 -translate-x-1/2 items-center justify-center hover:z-20 focus-visible:z-20" style={{ left: `clamp(6px, ${x}%, calc(100% - 4px))` }}>
+                      className="group absolute bottom-0 z-10 flex h-9 w-6 -translate-x-1/2 items-center justify-center hover:z-20 focus-visible:z-20" style={{ left: `clamp(6px, ${x}%, calc(100% - 4px))` }}>
                       <span className={`strip-mark h-5 w-[5px] rounded-[2px] transition-[height] group-hover:h-7 ${colour(i)}`} />
                       <span className={`pointer-events-none absolute bottom-full mb-1 hidden w-56 gap-3 rounded-panel border border-line bg-paper p-2 text-left shadow-xl shadow-night/15 group-hover:flex group-focus-visible:flex ${x > 75 ? "right-0" : x < 25 ? "left-0" : "left-1/2 -translate-x-1/2"}`}>
                         <Thumb src={i.snapshot} alt="" w={72} />
@@ -66,7 +67,7 @@ export function DayStrip({ siteId, cameras, incidents }: { siteId: string; camer
         </div>
         <span className="hidden sm:block" />
         <div className="relative h-6 text-2xs text-muted" aria-hidden>
-          {ticks.filter((t) => at(t) < 94 && at(t) > 2).map((t) => <span key={t} className="absolute top-1.5 -translate-x-1/2 tabular-nums" style={{ left: `${at(t)}%` }}>{String(localHour(t)).padStart(2, "0")}:00</span>)}
+          {ticks.filter((t) => at(t) < 94 && at(t) > 2).map((t) => <span key={t} className={`absolute top-1.5 -translate-x-1/2 tabular-nums ${localHour(t) % 6 || at(t) > 86 ? "max-sm:hidden" : ""}`} style={{ left: `${at(t)}%` }}>{String(localHour(t)).padStart(2, "0")}:00</span>)}
           <span className="absolute top-1.5 right-0 font-medium text-ink">Now</span>
         </div>
       </div>

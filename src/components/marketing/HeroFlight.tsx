@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { isLive } from "@/lib/data-source";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -116,7 +117,7 @@ export function HeroFlight({ priceFrom }: { priceFrom: string }) {
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link href="/register" className={buttonClass("primary", "lg", "rounded-full px-7")}>Start free for 14 days</Link>
-                <Link href="/login" className={buttonClass("secondary", "lg", "rounded-full border-line-strong bg-transparent px-7")}>Open the demo</Link>
+                <Link href="/login" className={buttonClass("secondary", "lg", "rounded-full border-line-strong bg-transparent px-7")}>{isLive ? "Log in" : "Open the demo"}</Link>
               </div>
               <p className="mt-4 text-sm text-muted">No new cameras. Plans from {priceFrom} a month.</p>
             </div>
