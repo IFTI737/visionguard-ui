@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { apiGet } from "@/lib/api-client";
+import { apiGet, apiOptional } from "@/lib/api-client";
 import { listSnapshots, toBoxes } from "@/resources/media/service/media.service";
 import type { Camera, ModelAssignment, Zone } from "@/lib/api/types";
 
@@ -33,7 +33,7 @@ export const listZones = cache(async (siteId: string, cameraId?: string): Promis
 
 /** GET /sites/:siteId/cameras/:cameraId/models */
 export async function getModelAssignments(siteId: string, cameraId: string): Promise<ModelAssignment[]> {
-  const rows = await apiGet<ApiAssignment[]>(`/sites/${siteId}/cameras/${cameraId}/models`);
+  const rows = await apiOptional<ApiAssignment[]>(`/sites/${siteId}/cameras/${cameraId}/models`, []);
   return rows.map((a) => ({
     id: a.id, name: MODEL_NAMES[a.model.code] ?? a.model.code, version: a.model.version, intervalMs: a.frameIntervalMs, conf: a.confOverrides.default ?? a.model.defaultConf, enabled: a.enabled,
   }));

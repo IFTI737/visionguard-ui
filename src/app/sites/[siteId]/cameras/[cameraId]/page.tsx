@@ -59,7 +59,7 @@ export default async function CameraPage({ params }: PageProps<"/sites/[siteId]/
               ["Recording", recordingLabel(camera.recordingMode)], ["Last seen", ago(camera.lastSeenAt)],
             ]} />
           </Panel>
-          <Panel title="What the AI looks for" flush>
+          <Can perm="cameras.manage"><Panel title="What the AI looks for" flush>
             <ul className="divide-y divide-line">
               {models.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
@@ -69,7 +69,7 @@ export default async function CameraPage({ params }: PageProps<"/sites/[siteId]/
               ))}
               {models.length === 0 && <li className="px-5 py-4 text-sm text-muted">No model is set for this camera.</li>}
             </ul>
-          </Panel>
+          </Panel></Can>
         </div>
         {recent.length > 0 && (
           <Panel title="Latest incidents here" flush>

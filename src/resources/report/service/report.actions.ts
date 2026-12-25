@@ -9,12 +9,12 @@ export const createExport = async (siteId: string, form: FormData) => {
   return save("POST", to`/sites/${siteId}/exports`, { reportType: text(form, "reportType"), format: "csv", from });
 };
 
-/** The download link works for 5 minutes, so it is made when the button is pressed, not when the page loads. */
+/** Checks that the file is still there, then lets the browser save it. */
 export async function downloadExport(siteId: string, id: string) {
   if (!isLive) return { ok: true as const };
   return attempt(async () => {
-    const job = await apiGet<{ download: { url: string } | null }>(to`/sites/${siteId}/exports/${id}`);
+    const job = await apiGet<{ download: object | null }>(to`/sites/${siteId}/exports/${id}`);
     if (!job.download) throw new ApiError(409, "This file is no longer kept. Make a new export.");
-    return { open: job.download.url };
+    return { open: to`/api/exports/${siteId}/${id}` };
   });
 }
