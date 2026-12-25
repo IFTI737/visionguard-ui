@@ -38,9 +38,11 @@ export async function api<T>(method: Method, path: string, body?: unknown): Prom
   if (response.status === 204) return undefined as T;
   const payload = await readJson(response);
   if (response.ok) return payload as T;
+  const message = upstreamMessage(payload, "Something went wrong.");
   // The login ended somewhere else (logged out everywhere, account disabled): start again.
-  if (response.status === 401 && token) redirect("/api/auth/expired");
-  throw new ApiError(response.status, upstreamMessage(payload, "Something went wrong."), (payload as { code?: string } | null)?.code);
+  // "Wrong password" is also a 401, but there the person only has to type it again.
+  if (response.status === 401 && token && message !== "Wrong password") redirect("/api/auth/expired");
+  throw new ApiError(response.status, message, (payload as { code?: string } | null)?.code);
 }
 
 export const apiGet = <T>(path: string) => api<T>("GET", path);
