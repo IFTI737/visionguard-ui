@@ -26,3 +26,18 @@ export function LoadError({ error, retry, home }: { error: Error & { digest?: st
     </div>
   );
 }
+
+/** Staff closed this site. Members see why instead of a dashboard that looks normal. */
+export function SuspendedSite({ name }: { name: string }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center gap-3 bg-pale px-5">
+      <Lock className="size-6 text-muted" aria-hidden />
+      <h1 className="type-heading text-2xl text-ink">{name} is suspended</h1>
+      <p className="text-[0.9375rem] text-muted">VisionGuard staff closed this site for now. Write to support to find out why and to open it again.</p>
+      <div className="mt-2 flex gap-2">
+        <Link href="/support" className={buttonClass("primary")}>Write to support</Link>
+        <Link href="/sites" className={buttonClass("ghost")}>My other sites</Link>
+      </div>
+    </main>
+  );
+}

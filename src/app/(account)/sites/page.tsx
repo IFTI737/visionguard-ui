@@ -13,6 +13,7 @@ export const metadata: Metadata = { title: "Your sites" };
 export default async function SitesPage() {
   const sites = await getMySites();
   const rows = await Promise.all(sites.map(async (s) => {
+    if (s.status === "suspended") return { site: s, cams: [], open: 0 }; // closed for members, nothing more to read
     const [cams, inc] = await Promise.all([listCameras(s.id), listIncidents(s.id, "open")]);
     return { site: s, cams, open: inc.total };
   }));
@@ -25,13 +26,13 @@ export default async function SitesPage() {
         {rows.map(({ site, cams, open }) => (
           <li key={site.id}>
             <Link href={`/sites/${site.id}`} className="group block overflow-hidden rounded-panel border border-line bg-paper hover:border-line-strong">
-              <VideoWell {...(cams[0] ? feed(cams.find((c) => c.image) ?? cams[0]) : { src: null, alt: "", name: "No cameras yet", live: false, label: " " })} boxes={[]} sizes="(min-width: 768px) 50vw, 100vw" compact />
+              <VideoWell {...(cams[0] ? feed(cams.find((c) => c.image) ?? cams[0]) : { src: null, alt: "", name: site.status === "suspended" ? "Suspended" : "No cameras yet", live: false, label: " " })} boxes={[]} sizes="(min-width: 768px) 50vw, 100vw" compact />
               <div className="flex items-start justify-between gap-3 p-4">
                 <span className="min-w-0">
                   <span className="block font-semibold text-ink group-hover:text-brand">{site.name}</span>
-                  <span className="block text-sm text-muted">{cams.length} camera{cams.length === 1 ? "" : "s"}, {open ? `${open} open incident${open > 1 ? "s" : ""}` : "nothing open"}</span>
+                  <span className="block text-sm text-muted">{site.status === "suspended" ? "Closed by VisionGuard staff. Open it to see what to do." : `${cams.length} camera${cams.length === 1 ? "" : "s"}, ${open ? `${open} open incident${open > 1 ? "s" : ""}` : "nothing open"}`}</span>
                 </span>
-                <StatusBadge status={site.mode} />
+                <StatusBadge status={site.status === "suspended" ? "suspended" : site.mode} />
               </div>
             </Link>
           </li>

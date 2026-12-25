@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { AppFrame } from "@/components/shell/AppFrame";
+import { SuspendedSite } from "@/components/ui/States";
 import { ViewerProvider } from "@/components/shell/ViewerProvider";
 import { allIds, getAccess, getMe, getMySites, getSite, listAlerts, listCameras, listIncidents } from "@/lib/api";
 import { isLive } from "@/lib/data-source";
@@ -12,6 +13,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/sit
   const { siteId } = await params;
   const site = await getSite(siteId);
   if (!site) notFound();
+  if (site.status === "suspended") return <SuspendedSite name={site.name} />;
   const [sites, access, me, cameras, open, alerts] = await Promise.all([
     getMySites(), getAccess(siteId), getMe(), listCameras(siteId), listIncidents(siteId, "open"), listAlerts(siteId),
   ]);
